@@ -165,53 +165,50 @@ function renderMatrix(saved) {
     : '正在比較 '+selection.length+' 筆收藏；手機可左右滑動表格。';
   $('compareHint').hidden=false;
   const quotes=selection.map(id=>state.quotes.get(id));
-  const table=el('table','favorites-matrix');
+  const table=el('table','favorites-matrix favorites-matrix-transposed');
   const thead=el('thead'), header=el('tr');
-  const first=el('th','favorite-metric-head','比較項目');
-  first.scope='col';
-  header.append(first);
-  for(const q of quotes){
-    const th=el('th','favorite-model-head');
+  for(const label of [
+    '模型 / API 供應平台','收藏狀態','上下文限制','最大輸出 Token',
+    '輸入 / 百萬 Token','輸出 / 百萬 Token','資料來源'
+  ]){
+    const th=el('th',label==='模型 / API 供應平台'?'favorite-model-head':'favorite-metric-head',label);
     th.scope='col';
-    th.append(el('strong','',q.model_id),el('small','',q.provider));
     header.append(th);
   }
   thead.append(header);
   const tbody=el('tbody');
-  function addRow(label, getter, className='') {
-    const row=el('tr',className);
-    const th=el('th','favorite-row-label',label);
-    th.scope='row';
-    row.append(th);
-    for(const q of quotes) row.append(makeDataCell(getter(q)));
-    tbody.append(row);
-  }
-  addRow('收藏狀態',q=>el('span',
-    saved[q.id]==='using'?'favorite-status using':'favorite-status considering',
-    saved[q.id]==='using'?'★ 正在使用':'☆ 考慮中'));
-  addRow('上下文限制',q=>{
-    const n=contextTokens(q);
-    const tag=el('span','context-value',contextLabel(n));
-    tag.title=n===null?'來源未提供上下文限制':n.toLocaleString('en-US')+' Token';
-    return tag;
-  });
-  addRow('最大輸出 Token',q=>{
-    const n=contextTokens(q,'max_output_tokens');
-    const span=el('span','',contextLabel(n));
-    span.title=n===null?'來源未提供最大輸出限制':n.toLocaleString('en-US')+' Token';
-    return span;
-  });
-  addRow('輸入 / 百萬 Token',q=>moneyElement(q,'input_usd_m'),'favorite-price-row');
-  addRow('輸出 / 百萬 Token',q=>moneyElement(q,'output_usd_m'),'favorite-price-row');
-  addRow('資料來源',q=>{
-    const a=el('a','favorite-source-link',sourceLabel(q)+' ↗');
+  for(const q of quotes){
+    const row=el('tr','favorite-model-row');
+    const name=el('th','favorite-model-name-cell');
+    name.scope='row';
+    name.append(el('strong','',q.model_id),el('small','',q.provider));
+    row.append(name);
+    row.append(makeDataCell(el('span',
+      saved[q.id]==='using'?'favorite-status using':'favorite-status considering',
+      saved[q.id]==='using'?'★ 正在使用':'☆ 考慮中')));
+    const context=contextTokens(q);
+    const contextTag=el('span','context-value',contextLabel(context));
+    contextTag.title=context===null?'來源未提供上下文限制':context.toLocaleString('en-US')+' Token';
+    row.append(makeDataCell(contextTag));
+    const outputLimit=contextTokens(q,'max_output_tokens');
+    const outputTag=el('span','',contextLabel(outputLimit));
+    outputTag.title=outputLimit===null?'來源未提供最大輸出限制':outputLimit.toLocaleString('en-US')+' Token';
+    row.append(makeDataCell(outputTag));
+    const inputCell=makeDataCell(moneyElement(q,'input_usd_m'));
+    inputCell.className='favorite-price-cell';
+    const outputCell=makeDataCell(moneyElement(q,'output_usd_m'));
+    outputCell.className='favorite-price-cell';
+    row.append(inputCell,outputCell);
     const uri=q.source_url;
     if(typeof uri==='string'&&/^https:\/\//i.test(uri)){
+      const a=el('a','favorite-source-link',sourceLabel(q)+' ↗');
       a.href=uri;a.target='_blank';a.rel='noopener noreferrer';
-      return a;
+      row.append(makeDataCell(a));
+    }else{
+      row.append(makeDataCell(el('span','',sourceLabel(q))));
     }
-    return el('span','',sourceLabel(q));
-  });
+    tbody.append(row);
+  }
   table.append(thead,tbody);
   root.append(table);
 }

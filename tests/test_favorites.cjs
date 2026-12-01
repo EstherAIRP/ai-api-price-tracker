@@ -97,15 +97,27 @@ test('Saved shortlist comparison keeps source identity, limits, prices and fee a
   const matrix=h.doc.getElementById('compareScroll').children[0];
   assert.equal(matrix.tagName,'TABLE');
   const [thead,tbody]=matrix.children;
-  assert.equal(thead.children[0].children.length,3);
-  assert.equal(tbody.children.length,6);
-  assert.equal(tbody.children[1].children[1].children[0].textContent,'128K');
+  assert.equal(thead.children[0].children.length,7);
+  assert.deepEqual(thead.children[0].children.map(c=>c.textContent),[
+    '模型 / API 供應平台','收藏狀態','上下文限制','最大輸出 Token',
+    '輸入 / 百萬 Token','輸出 / 百萬 Token','資料來源'
+  ]);
+  assert.equal(tbody.children.length,2);
+  assert.equal(tbody.children[0].children.length,7);
+  assert.equal(tbody.children[1].children.length,7);
+  assert.equal(tbody.children[0].children[0].tagName,'TH');
+  assert.equal(tbody.children[0].children[0].scope,'row');
+  assert.equal(tbody.children[0].children[0].children[0].textContent,'openai/gpt-test');
+  assert.equal(tbody.children[0].children[0].children[1].textContent,'OpenAI');
+  assert.equal(tbody.children[0].children[2].children[0].textContent,'128K');
   assert.equal(tbody.children[1].children[2].children[0].textContent,'200K');
-  const inputRow=tbody.children[3];
-  assert.equal(inputRow.children[1].children[0].children[0].textContent,'$1.000');
-  const router= inputRow.children[2].children[0];
+  assert.equal(tbody.children[0].children[3].children[0].textContent,'16K');
+  assert.equal(tbody.children[0].children[4].children[0].children[0].textContent,'$1.000');
+  const router=tbody.children[1].children[4].children[0];
   assert.equal(router.children[0].textContent,'!');
   assert.equal(router.children[1].textContent,'$2.110');
+  assert.equal(tbody.children[1].children[5].children[0].children[1].textContent,'$8.440');
+  assert.equal(tbody.children[1].children[6].children[0].href,'https://example.com/b');
   assert.equal(h.doc.getElementById('savedSelected').textContent,'2 / 4');
   assert.equal(h.doc.getElementById('savedTotal').textContent,'2');
 });
@@ -135,4 +147,16 @@ test('Both browse pages have direct mark buttons and a dedicated saved page',()=
   const html=fs.readFileSync(path.join(root,'site/favorites.html'),'utf8');
   for(const k of ['savedItems','compareScroll','favoritePlans','savedTotal'])
     assert.ok(html.includes('id="'+k+'"'),k);
+});
+
+test('Comparison layout is transposed on desktop and stays a horizontal-scroll table on mobile',()=>{
+  const css=fs.readFileSync(path.join(root,'site/style.css'),'utf8');
+  assert.match(css,/\.favorites-matrix-transposed/);
+  assert.match(css,/\.favorites-matrix-transposed tbody \.favorite-model-name-cell\{/);
+  assert.match(css,/position:sticky;left:0;z-index:2/);
+  assert.match(css,/@media\(max-width:750px\)/);
+  assert.match(css,/min-width:940px/);
+  const js=fs.readFileSync(path.join(root,'site/favorites-page.js'),'utf8');
+  assert.match(js,/const row=el\('tr','favorite-model-row'\)/);
+  assert.match(js,/name\.scope='row'/);
 });

@@ -328,3 +328,123 @@ th.num .sort-button{margin-left:auto}
   .saved-compare-choice{justify-content:center}
   .favorites-matrix .favorite-row-label{min-width:100px}
 }
+
+
+/* Favorites comparison v2: each saved model is a row; metrics are columns. */
+.favorites-matrix-transposed{
+  display:table;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  width:100%;
+  min-width:1050px;
+  white-space:normal;
+}
+.favorites-matrix-transposed thead{display:table-header-group}
+.favorites-matrix-transposed tbody{display:table-row-group}
+.favorites-matrix-transposed tr{display:table-row}
+.favorites-matrix-transposed th,
+.favorites-matrix-transposed td{
+  display:table-cell;
+  width:auto;
+  min-width:0;
+  max-width:none;
+  padding:17px 14px;
+  vertical-align:middle;
+  font-variant-numeric:tabular-nums;
+}
+.favorites-matrix-transposed thead th{
+  background:#f4f9fb;
+  color:#647f8c;
+  font-size:11px;
+  font-weight:750;
+  white-space:normal;
+  text-align:left;
+  line-height:1.5;
+}
+.favorites-matrix-transposed thead .favorite-model-head{
+  width:24%;
+  min-width:210px;
+  position:sticky;left:0;z-index:3;
+  background:#edf6f8;
+}
+.favorites-matrix-transposed thead .favorite-metric-head{
+  position:static;
+  min-width:0;
+  max-width:none;
+  background:#f4f9fb;
+}
+.favorites-matrix-transposed thead th:nth-child(2){width:13%}
+.favorites-matrix-transposed thead th:nth-child(3),
+.favorites-matrix-transposed thead th:nth-child(4){width:12%}
+.favorites-matrix-transposed thead th:nth-child(5),
+.favorites-matrix-transposed thead th:nth-child(6){width:14%}
+.favorites-matrix-transposed thead th:nth-child(7){width:11%}
+.favorites-matrix-transposed tbody .favorite-model-name-cell{
+  position:sticky;left:0;z-index:2;
+  min-width:210px;max-width:none;
+  background:#fff;
+  box-shadow:inset -1px 0 #e5edf1;
+  font-weight:700;
+  text-align:left;
+}
+.favorites-matrix-transposed tbody .favorite-model-name-cell strong{
+  display:block;color:#25485d;font-size:12px;
+  line-height:1.5;font-weight:750;overflow-wrap:anywhere;
+}
+.favorites-matrix-transposed tbody .favorite-model-name-cell small{
+  display:block;margin-top:5px;
+  color:#849ba9;font-size:11px;font-weight:500;
+  overflow-wrap:anywhere;
+}
+.favorites-matrix-transposed tbody tr:nth-child(even) .favorite-model-name-cell{
+  background:#f5fafb;
+}
+.favorites-matrix-transposed tbody tr:hover td,
+.favorites-matrix-transposed tbody tr:hover .favorite-model-name-cell{
+  background:#edf8f9;
+}
+.favorites-matrix-transposed td:nth-child(3),
+.favorites-matrix-transposed td:nth-child(4),
+.favorites-matrix-transposed td:nth-child(5),
+.favorites-matrix-transposed td:nth-child(6),
+.favorites-matrix-transposed thead th:nth-child(3),
+.favorites-matrix-transposed thead th:nth-child(4),
+.favorites-matrix-transposed thead th:nth-child(5),
+.favorites-matrix-transposed thead th:nth-child(6){
+  text-align:right;
+}
+.favorites-matrix-transposed .favorite-money{justify-content:flex-end;width:100%}
+.favorites-matrix-transposed .favorite-status{white-space:nowrap}
+.favorites-matrix-transposed td:nth-child(7){font-size:11px}
+@media(max-width:750px){
+  .favorites-matrix-transposed{
+    display:table;
+    width:100%;
+    min-width:940px;
+    table-layout:fixed;
+  }
+  .favorites-matrix-transposed thead{display:table-header-group}
+  .favorites-matrix-transposed tbody{display:table-row-group}
+  .favorites-matrix-transposed tr{display:table-row}
+  .favorites-matrix-transposed th,
+  .favorites-matrix-transposed td{
+    display:table-cell;
+    min-width:0;max-width:none;
+    padding:13px 11px;
+    font-size:12px;
+  }
+  .favorites-matrix-transposed thead .favorite-model-head,
+  .favorites-matrix-transposed tbody .favorite-model-name-cell{
+    min-width:0;max-width:none;
+    width:170px;
+  }
+  .favorites-matrix-transposed thead .favorite-metric-head{
+    min-width:0;max-width:none;
+    position:static;
+  }
+  .favorites-matrix-transposed tbody .favorite-model-name-cell strong{font-size:12px}
+  .favorites-matrix-transposed tbody .favorite-model-name-cell small{font-size:10px}
+  .favorites-matrix-transposed .favorite-money .money-number{font-size:12px}
+  .favorites-matrix-transposed .favorite-status{font-size:10px;padding:6px 8px}
+}
