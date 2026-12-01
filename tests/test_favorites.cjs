@@ -118,7 +118,7 @@ test('Saved shortlist comparison keeps source identity, limits, prices and fee a
   assert.equal(router.children[1].textContent,'$2.110');
   assert.equal(tbody.children[1].children[5].children[0].children[1].textContent,'$8.440');
   assert.equal(tbody.children[1].children[6].children[0].href,'https://example.com/b');
-  assert.equal(h.doc.getElementById('savedSelected').textContent,'2 / 4');
+  assert.equal(h.doc.getElementById('savedSelected').textContent,'2 筆');
   assert.equal(h.doc.getElementById('savedTotal').textContent,'2');
 });
 test('Missing catalog quotes remain saved but cannot be selected for comparison',()=>{
@@ -159,4 +159,29 @@ test('Comparison layout is transposed on desktop and stays a horizontal-scroll t
   const js=fs.readFileSync(path.join(root,'site/favorites-page.js'),'utf8');
   assert.match(js,/const row=el\('tr','favorite-model-row'\)/);
   assert.match(js,/name\.scope='row'/);
+});
+
+test('More than four saved models can be selected and compared without a cap',()=>{
+  const h=pageHarness();
+  const quotes=Array.from({length:7},(_,i)=>({
+    id:'provider-'+i+'::test/model-'+i,
+    model_id:'test/model-'+i,
+    provider:'Provider '+i, family:'GPT',
+    input_usd_m:i+0.1, output_usd_m:i+0.2,
+    context_window_tokens:128000,max_output_tokens:16000
+  }));
+  for(const q of quotes) h.win.ApiFavorites.setStatus(q.id,'considering');
+  h.ctx.quotes=quotes;
+  vm.runInContext('state.quotes=new Map(quotes.map(q=>[q.id,q]));state.selected=new Set(quotes.map(q=>q.id));render()',h.ctx);
+  const matrix=h.doc.getElementById('compareScroll').children[0];
+  assert.equal(matrix.children[0].children[0].children.length,7,'fixed number of metric columns');
+  assert.equal(matrix.children[1].children.length,7,'seven model rows');
+  assert.equal(h.doc.getElementById('savedSelected').textContent,'7 筆');
+  assert.equal(h.doc.getElementById('compareSelectedText').textContent,'7 筆已勾選');
+  const card=h.doc.getElementById('savedItems').children[0].children[6];
+  assert.equal(card.children[1].children[1].children[0].disabled,false);
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(root,'site/favorites-page.js'),'utf8'),
+    /MAX_COMPARE|最多只能同時比較|slice\(0,MAX_COMPARE\)/
+  );
 });

@@ -6,7 +6,6 @@ const state = {
   quotes:new Map(), policies:null, filter:'all', plan:'standard',
   selected:new Set(), published:null, error:null
 };
-const MAX_COMPARE = 4;
 
 function el(tag, className='', value) {
   const node=document.createElement(tag);
@@ -69,7 +68,7 @@ function renderStats(saved) {
   $('savedTotal').textContent=stats.all.toLocaleString('zh-TW');
   $('savedUsing').textContent=stats.using.toLocaleString('zh-TW');
   $('savedConsidering').textContent=stats.considering.toLocaleString('zh-TW');
-  $('savedSelected').textContent=state.selected.size+' / '+MAX_COMPARE;
+  $('savedSelected').textContent=state.selected.size.toLocaleString('zh-TW')+' 筆';
   favorites.refreshCount();
   for(const button of document.querySelectorAll('[data-favorite-filter]')){
     const active=button.dataset.favoriteFilter===state.filter;
@@ -125,14 +124,8 @@ function renderSaved(saved) {
     checkbox.disabled=!q;
     checkbox.setAttribute('aria-label','將 '+(q?.model_id||id)+' 加入並排比較');
     checkbox.addEventListener('change',()=>{
-      if(checkbox.checked){
-        if(state.selected.size>=MAX_COMPARE){
-          checkbox.checked=false;
-          $('compareHint').textContent='最多只能同時比較 '+MAX_COMPARE+' 筆，請先取消其他勾選。';
-          return;
-        }
-        state.selected.add(id);
-      } else state.selected.delete(id);
+      if(checkbox.checked) state.selected.add(id);
+      else state.selected.delete(id);
       renderStats(saved);
       renderMatrix(saved);
     });
@@ -153,10 +146,10 @@ function renderMatrix(saved) {
   const root=$('compareScroll');
   root.replaceChildren();
   const selection=[...state.selected].filter(id=>saved[id]&&state.quotes.has(id));
-  $('savedSelected').textContent=selection.length+' / '+MAX_COMPARE;
+  $('savedSelected').textContent=selection.length.toLocaleString('zh-TW')+' 筆';
   $('compareSelectedText').textContent=selection.length+' 筆已勾選';
   if(selection.length===0){
-    $('compareHint').textContent='請從上方清單勾選 2～4 筆，開始並排比較。';
+    $('compareHint').textContent='請從上方清單勾選要比較的模型，開始並排比較。';
     $('compareHint').hidden=false;
     return;
   }
@@ -271,7 +264,7 @@ async function init() {
       }
     }catch(error){console.warn('Fee policy unavailable',error);}
     state.selected=new Set(Object.keys(favorites.read())
-      .filter(id=>state.quotes.has(id)).slice(0,MAX_COMPARE));
+      .filter(id=>state.quotes.has(id)));
     $('favoriteNotice').hidden=true;
   }catch(error){
     console.warn('Unable to load current quote catalog',error);

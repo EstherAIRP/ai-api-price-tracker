@@ -33,7 +33,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> MY MODEL SHORTLIST</div>
         <h1 id="favoriteTitle">收藏你的模型，<br><em>把選擇放在一起比較。</em></h1>
-        <p>標記「在用」或「考慮中」的模型與 API 平台，從清單勾選最多 4 筆，並排檢視上下文限制及輸入、輸出價格。</p>
+        <p>標記「在用」或「考慮中」的模型與 API 平台，從清單自由勾選模型，並排檢視上下文限制及輸入、輸出價格。</p>
         <div class="hero-meta"><span>僅儲存在這個瀏覽器 · 不需登入</span><span class="meta-separator"></span><span id="favoriteFreshness">正在讀取價格資料…</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -47,7 +47,7 @@
       <article class="stat-card"><div class="stat-name">全部收藏 <span class="stat-icon">☆</span></div><div class="stat-number" id="savedTotal">0</div><div class="stat-caption">模型＋供應平台</div></article>
       <article class="stat-card"><div class="stat-name">正在使用 <span class="stat-icon">✓</span></div><div class="stat-number" id="savedUsing">0</div><div class="stat-caption">已採用的報價</div></article>
       <article class="stat-card"><div class="stat-name">考慮中 <span class="stat-icon">◇</span></div><div class="stat-number" id="savedConsidering">0</div><div class="stat-caption">評估中的報價</div></article>
-      <article class="stat-card"><div class="stat-name">已勾選比較 <span class="stat-icon">▤</span></div><div class="stat-number" id="savedSelected">0 / 4</div><div class="stat-caption">最多同時比較 4 筆</div></article>
+      <article class="stat-card"><div class="stat-name">已勾選比較 <span class="stat-icon">▤</span></div><div class="stat-number" id="savedSelected">0 筆</div><div class="stat-caption">自由選擇比較模型</div></article>
     </section>
     <section class="main-card" id="saved">
       <div class="section-intro">
@@ -77,7 +77,7 @@
         </div>
         <span class="billing-note">只影響 OpenRouter 顯示的含費參考價</span>
       </div>
-      <p class="favorites-compare-hint" id="compareHint" role="status" aria-live="polite">請從上方清單勾選 2～4 筆，開始並排比較。</p>
+      <p class="favorites-compare-hint" id="compareHint" role="status" aria-live="polite">請從上方清單勾選要比較的模型，開始並排比較。</p>
       <div class="favorites-comparison-scroll" id="compareScroll" tabindex="0" role="region" aria-label="已收藏模型的橫向比較表"></div>
       <div class="table-footer"><span>價格單位：USD／每百萬文字 Token</span><span>上下文與最大輸出限制由各平台模型目錄提供，缺值顯示「—」</span></div>
     </section>
@@ -86,7 +86,7 @@
       <div class="note-copy">
         <p><strong>標記方式</strong>：在價格總覽或費用預估頁，按下「☆ 在用」或「☆ 考慮」便能收藏；再次點擊同一狀態可取消，點擊另一狀態則會轉換分類。</p>
         <p><strong>跨平台</strong>：相同模型在不同 API 平台有獨立收藏與報價，不會自動合併成同一筆。</p>
-        <p><strong>比較方式</strong>：最多勾選 4 筆，模型各占一列、比較指標各占一欄。手機可左右滑動比較表，第一欄模型名稱會固定顯示；列表仍可瀏覽所有收藏。</p>
+        <p><strong>比較方式</strong>：可自由勾選任意數量，模型各占一列、比較指標各占一欄。手機可左右滑動比較表，第一欄模型名稱會固定顯示；列表仍可瀏覽所有收藏。</p>
         <p><strong>計費</strong>：OpenRouter 的 Standard／Business 切換會在輸入與輸出報價中攤提儲值手續費；Standard 最低 $0.80 儲值手續費未另計，亦不含稅或其他額外收費。輸入、輸出數量不同時，不可將兩個單價相加視為使用成本。</p>
         <p><strong>資料更新</strong>：模型報價會隨網站每日資料更新；若原本收藏的報價已從目錄移除，仍保留標記，但無法加入比較直到資料恢復。</p>
       </div>
