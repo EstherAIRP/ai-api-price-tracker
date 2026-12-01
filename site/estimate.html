@@ -9,6 +9,7 @@
   <title>費用預估 — API Atlas</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./estimate-core.js" defer></script>
+  <script src="./favorites-store.js" defer></script>
   <script src="./estimate.js" defer></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
     <nav class="top-nav" aria-label="網站導覽">
       <a href="./index.html">價格總覽</a>
       <a href="./estimate.html" class="nav-active" aria-current="page">費用預估</a>
+      <a class="favorites-nav" href="./favorites.html">☆ 我的收藏 <span class="favorites-count" data-favorites-count>0</span></a>
       <a href="./index.html#comparison">模型比較</a>
       <a href="#estimateAbout">計算說明</a>
     </nav>
@@ -129,10 +131,11 @@
           <button type="button" class="mobile-sort-item" data-sort-header="cost50" data-sort="cost50" aria-pressed="false">50 次<span class="sort-indicator" aria-hidden="true">↕</span></button>
           <button type="button" class="mobile-sort-item" data-sort-header="source" data-sort="source" aria-pressed="false">來源<span class="sort-indicator" aria-hidden="true">↕</span></button>
         </div>
+      <p class="favorites-guide">☆ 收藏正在使用或考慮的報價，到 <a href="./favorites.html">我的收藏</a> 比較。</p>
       <div class="load-notice" id="loadNotice" role="status" aria-live="polite">正在載入模型與平台價格…</div>
       <div class="table-scroll"><table id="estimateTable">
         <thead><tr><th data-sort-header="model" aria-sort="none"><button type="button" class="sort-button" data-sort="model">模型 / 系列<span class="sort-indicator" aria-hidden="true">↕</span></button></th><th data-sort-header="provider" aria-sort="none"><button type="button" class="sort-button" data-sort="provider">API 供應平台<span class="sort-indicator" aria-hidden="true">↕</span></button></th>
-          <th class="num" data-sort-header="cost1" aria-sort="ascending"><button type="button" class="sort-button" data-sort="cost1">1 次<span class="sort-indicator" aria-hidden="true">↑</span></button></th><th class="num" data-sort-header="cost10" aria-sort="none"><button type="button" class="sort-button" data-sort="cost10">10 次<span class="sort-indicator" aria-hidden="true">↕</span></button></th><th class="num" data-sort-header="cost50" aria-sort="none"><button type="button" class="sort-button" data-sort="cost50">50 次<span class="sort-indicator" aria-hidden="true">↕</span></button></th><th data-sort-header="source" aria-sort="none"><button type="button" class="sort-button" data-sort="source">資料來源<span class="sort-indicator" aria-hidden="true">↕</span></button></th><th aria-label="開啟詳情"></th></tr></thead>
+          <th class="num" data-sort-header="cost1" aria-sort="ascending"><button type="button" class="sort-button" data-sort="cost1">1 次<span class="sort-indicator" aria-hidden="true">↑</span></button></th><th class="num" data-sort-header="cost10" aria-sort="none"><button type="button" class="sort-button" data-sort="cost10">10 次<span class="sort-indicator" aria-hidden="true">↕</span></button></th><th class="num" data-sort-header="cost50" aria-sort="none"><button type="button" class="sort-button" data-sort="cost50">50 次<span class="sort-indicator" aria-hidden="true">↕</span></button></th><th data-sort-header="source" aria-sort="none"><button type="button" class="sort-button" data-sort="source">資料來源<span class="sort-indicator" aria-hidden="true">↕</span></button></th><th class="favorite-head">收藏標記</th><th aria-label="開啟詳情"></th></tr></thead>
         <tbody id="estimateRows"></tbody>
       </table></div>
       <button id="estimateMore" type="button" class="mobile-load-more" hidden>顯示更多報價</button>

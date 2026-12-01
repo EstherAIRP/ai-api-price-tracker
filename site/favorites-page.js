@@ -1,0 +1,287 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const favorites = window.ApiFavorites;
+const state = {
+  quotes:new Map(), policies:null, filter:'all', plan:'standard',
+  selected:new Set(), published:null, error:null
+};
+const MAX_COMPARE = 4;
+
+function el(tag, className='', value) {
+  const node=document.createElement(tag);
+  if (className) node.className=className;
+  if (value !== undefined) node.textContent=String(value);
+  return node;
+}
+function contextTokens(q, field='context_window_tokens') {
+  const n=q?.[field];
+  return Number.isSafeInteger(n) && n>0 ? n : null;
+}
+function contextLabel(n) {
+  if (!Number.isSafeInteger(n) || n<=0) return '—';
+  if (n%1000000===0) return n/1000000+'M';
+  if (n%1048576===0) return n/1048576+'M';
+  if (n%1000===0) return (n/1000).toLocaleString('en-US')+'K';
+  if (n%1024===0) return (n/1024).toLocaleString('en-US')+'K';
+  return n.toLocaleString('en-US');
+}
+function moneyLabel(value) {
+  if (typeof value!=='number'||!Number.isFinite(value)||value<0) return '—';
+  if (value>0&&value<0.001) return '<$0.001';
+  return '$'+value.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
+}
+function exactPrice(value) {
+  return typeof value==='number'&&Number.isFinite(value)&&value>=0
+    ? '未四捨五入：USD $'+Number(value.toPrecision(12)).toString() : '報價資料無效';
+}
+function adjusted(q) {
+  return window.ApiFees?.adjustedQuote(q,state.plan,state.policies)||null;
+}
+function sourceLabel(q) {
+  if (q.status==='anomaly_hold') return '異常暫緩';
+  if (q.status==='stale') return '前次有效值';
+  return q.verification==='provider_api'?'平台 API':'社群彙整';
+}
+function textMoney(q, side) {
+  const shown=adjusted(q);
+  return shown?.[side] ?? null;
+}
+function moneyElement(q, side) {
+  const value=textMoney(q,side);
+  const wrap=el('span','favorite-money');
+  if(q.provider==='OpenRouter'){
+    const symbol=el('span','favorite-fee-mark','!');
+    symbol.setAttribute('aria-label','已含 OpenRouter 平台費');
+    const rule=state.policies?.providers?.OpenRouter?.[state.plan];
+    symbol.title=rule&&Number.isFinite(rule.credit_purchase_rate)
+      ? '已含 OpenRouter '+(rule.credit_purchase_rate*100).toFixed(1).replace(/\.0$/,'')+'% 儲值手續費換算（非逐筆加收）'
+      : 'OpenRouter 平台費率未取得，無法顯示含費價格';
+    wrap.append(symbol);
+  }
+  const number=el('span','money-number',moneyLabel(value));
+  number.title=exactPrice(value);
+  wrap.append(number);
+  return wrap;
+}
+function renderStats(saved) {
+  const stats=favorites.count();
+  $('savedTotal').textContent=stats.all.toLocaleString('zh-TW');
+  $('savedUsing').textContent=stats.using.toLocaleString('zh-TW');
+  $('savedConsidering').textContent=stats.considering.toLocaleString('zh-TW');
+  $('savedSelected').textContent=state.selected.size+' / '+MAX_COMPARE;
+  favorites.refreshCount();
+  for(const button of document.querySelectorAll('[data-favorite-filter]')){
+    const active=button.dataset.favoriteFilter===state.filter;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+  }
+}
+function renderSaved(saved) {
+  const list=$('savedItems');
+  list.replaceChildren();
+  const entries=Object.entries(saved)
+    .filter(([,status])=>state.filter==='all'||status===state.filter)
+    .sort((a,b)=>{
+      const rank=s=>s==='using'?0:1;
+      return rank(a[1])-rank(b[1]);
+    });
+  if(!entries.length){
+    const empty=el('div','favorites-empty');
+    empty.append(el('span','empty-icon','☆'));
+    empty.append(el('h3','',state.filter==='all'?'尚未收藏任何模型':'這個分類目前沒有收藏'));
+    empty.append(el('p','','回到價格總覽，在報價旁選擇「在用」或「考慮中」，就可以放進這份清單。'));
+    const link=el('a','favorites-add-link','前往價格總覽 ↗');
+    link.href='./index.html#prices';
+    empty.append(link);
+    list.append(empty);
+    return;
+  }
+  const fragment=document.createDocumentFragment();
+  for(const [id,status] of entries){
+    const q=state.quotes.get(id);
+    const item=el('article','saved-model-card');
+    const info=el('div','saved-model-main');
+    const title=el('strong','saved-model-name',q?.model_id||id.split('::').slice(1).join('::')||id);
+    const subtitle=el('div','saved-model-meta');
+    subtitle.append(el('span','',q?.provider||id.split('::')[0]));
+    if(q) {
+      subtitle.append(el('span','saved-model-context', '上下文 '+contextLabel(contextTokens(q))));
+      if(q.status==='stale'||q.status==='anomaly_hold')
+        subtitle.append(el('span','source-tag stale',sourceLabel(q)));
+    } else {
+      subtitle.append(el('span','source-tag stale','目前已無報價'));
+    }
+    info.append(title,subtitle);
+    const controls=el('div','saved-model-controls');
+    controls.append(favorites.createControls(id,(_id,next)=>{
+      if(next===null) state.selected.delete(id);
+      render();
+    }));
+    const label=el('label','saved-compare-choice');
+    const checkbox=el('input');
+    checkbox.type='checkbox';
+    checkbox.checked=state.selected.has(id);
+    checkbox.disabled=!q;
+    checkbox.setAttribute('aria-label','將 '+(q?.model_id||id)+' 加入並排比較');
+    checkbox.addEventListener('change',()=>{
+      if(checkbox.checked){
+        if(state.selected.size>=MAX_COMPARE){
+          checkbox.checked=false;
+          $('compareHint').textContent='最多只能同時比較 '+MAX_COMPARE+' 筆，請先取消其他勾選。';
+          return;
+        }
+        state.selected.add(id);
+      } else state.selected.delete(id);
+      renderStats(saved);
+      renderMatrix(saved);
+    });
+    label.append(checkbox,el('span','','加入比較'));
+    controls.append(label);
+    item.append(info,controls);
+    fragment.append(item);
+  }
+  list.append(fragment);
+}
+function makeDataCell(content) {
+  const td=el('td');
+  if(typeof content==='string')td.textContent=content;
+  else if(content)td.append(content);
+  return td;
+}
+function renderMatrix(saved) {
+  const root=$('compareScroll');
+  root.replaceChildren();
+  const selection=[...state.selected].filter(id=>saved[id]&&state.quotes.has(id));
+  $('savedSelected').textContent=selection.length+' / '+MAX_COMPARE;
+  $('compareSelectedText').textContent=selection.length+' 筆已勾選';
+  if(selection.length===0){
+    $('compareHint').textContent='請從上方清單勾選 2～4 筆，開始並排比較。';
+    $('compareHint').hidden=false;
+    return;
+  }
+  $('compareHint').textContent=selection.length===1
+    ? '已選 1 筆；再勾選其他模型，就能直接比較。'
+    : '正在比較 '+selection.length+' 筆收藏；手機可左右滑動表格。';
+  $('compareHint').hidden=false;
+  const quotes=selection.map(id=>state.quotes.get(id));
+  const table=el('table','favorites-matrix');
+  const thead=el('thead'), header=el('tr');
+  const first=el('th','favorite-metric-head','比較項目');
+  first.scope='col';
+  header.append(first);
+  for(const q of quotes){
+    const th=el('th','favorite-model-head');
+    th.scope='col';
+    th.append(el('strong','',q.model_id),el('small','',q.provider));
+    header.append(th);
+  }
+  thead.append(header);
+  const tbody=el('tbody');
+  function addRow(label, getter, className='') {
+    const row=el('tr',className);
+    const th=el('th','favorite-row-label',label);
+    th.scope='row';
+    row.append(th);
+    for(const q of quotes) row.append(makeDataCell(getter(q)));
+    tbody.append(row);
+  }
+  addRow('收藏狀態',q=>el('span',
+    saved[q.id]==='using'?'favorite-status using':'favorite-status considering',
+    saved[q.id]==='using'?'★ 正在使用':'☆ 考慮中'));
+  addRow('上下文限制',q=>{
+    const n=contextTokens(q);
+    const tag=el('span','context-value',contextLabel(n));
+    tag.title=n===null?'來源未提供上下文限制':n.toLocaleString('en-US')+' Token';
+    return tag;
+  });
+  addRow('最大輸出 Token',q=>{
+    const n=contextTokens(q,'max_output_tokens');
+    const span=el('span','',contextLabel(n));
+    span.title=n===null?'來源未提供最大輸出限制':n.toLocaleString('en-US')+' Token';
+    return span;
+  });
+  addRow('輸入 / 百萬 Token',q=>moneyElement(q,'input_usd_m'),'favorite-price-row');
+  addRow('輸出 / 百萬 Token',q=>moneyElement(q,'output_usd_m'),'favorite-price-row');
+  addRow('資料來源',q=>{
+    const a=el('a','favorite-source-link',sourceLabel(q)+' ↗');
+    const uri=q.source_url;
+    if(typeof uri==='string'&&/^https:\/\//i.test(uri)){
+      a.href=uri;a.target='_blank';a.rel='noopener noreferrer';
+      return a;
+    }
+    return el('span','',sourceLabel(q));
+  });
+  table.append(thead,tbody);
+  root.append(table);
+}
+function render() {
+  const saved=favorites.read();
+  for(const id of [...state.selected])
+    if(!saved[id]||!state.quotes.has(id))state.selected.delete(id);
+  renderStats(saved);
+  renderSaved(saved);
+  renderMatrix(saved);
+}
+async function init() {
+  if(!favorites){
+    $('favoriteNotice').hidden=false;
+    $('favoriteNotice').textContent='收藏元件無法載入，請重新整理頁面。';
+    return;
+  }
+  document.querySelector('.favorites-toolbar').addEventListener('click',event=>{
+    const button=event.target.closest('[data-favorite-filter]');
+    if(!button)return;
+    state.filter=button.dataset.favoriteFilter;
+    render();
+  });
+  $('favoritePlans').addEventListener('click',event=>{
+    const button=event.target.closest('[data-plan]');
+    if(!button||state.plan===button.dataset.plan)return;
+    state.plan=button.dataset.plan;
+    for(const child of $('favoritePlans').querySelectorAll('[data-plan]')){
+      const active=child.dataset.plan===state.plan;
+      child.classList.toggle('active',active);
+      child.setAttribute('aria-pressed',String(active));
+    }
+    renderMatrix(favorites.read());
+  });
+  window.addEventListener('storage',event=>{
+    if(event.key===favorites.KEY)render();
+  });
+  window.addEventListener('pageshow',render);
+  favorites.refreshCount();
+  render();
+  try {
+    const pricesResponse=await fetch('./data/prices.json',{cache:'no-store'});
+    if(!pricesResponse.ok)throw new Error('模型價目表 HTTP '+pricesResponse.status);
+    const catalog=await pricesResponse.json();
+    if(!Array.isArray(catalog.quotes)||catalog.quotes.length===0)
+      throw new Error('模型價目表缺失或內容為空');
+    state.quotes=new Map(catalog.quotes.map(q=>[q.id,q]));
+    state.published=catalog.published_at||null;
+    $('favoriteFreshness').textContent=catalog.published_at
+      ? '價格最後發布：'+new Intl.DateTimeFormat('zh-TW',{
+        timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',
+        hour:'2-digit',minute:'2-digit',hour12:false
+      }).format(new Date(catalog.published_at))
+      : '價格發布時間未知';
+    try{
+      const policyResponse=await fetch('./data/provider-fees.json',{cache:'no-store'});
+      if(policyResponse.ok){
+        const p=await policyResponse.json();
+        if(p?.providers?.OpenRouter)state.policies=p;
+      }
+    }catch(error){console.warn('Fee policy unavailable',error);}
+    state.selected=new Set(Object.keys(favorites.read())
+      .filter(id=>state.quotes.has(id)).slice(0,MAX_COMPARE));
+    $('favoriteNotice').hidden=true;
+  }catch(error){
+    console.warn('Unable to load current quote catalog',error);
+    $('favoriteFreshness').textContent='價格資料目前無法載入';
+    $('favoriteNotice').hidden=false;
+    $('favoriteNotice').textContent='最新價格資料載入失敗；收藏標記仍保留，但暫時無法進行價格比較。';
+  }
+  render();
+}
+init();

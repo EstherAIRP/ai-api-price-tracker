@@ -24,14 +24,19 @@ class SiteBuildTests(unittest.TestCase):
         result = build_site(self.source, self.dist)
         self.assertEqual(result['quotes'], 1)
         html = (self.dist / 'index.html').read_text(encoding='utf-8')
-        for name in ('style.css', 'fees.js', 'app.js'):
+        for name in ('style.css', 'fees.js', 'favorites-store.js', 'app.js'):
             self.assertRegex(html, rf'{re.escape(name)}\?v=[a-f0-9]{{12}}')
         self.assertEqual(json.loads((self.dist / 'data/prices.json').read_text())['quotes'][0]['provider'], 'OpenRouter')
         self.assertIn('id="loadNotice"', html)
         estimate_html = (self.dist / 'estimate.html').read_text(encoding='utf-8')
-        for name in ('style.css', 'estimate-core.js', 'estimate.js'):
+        for name in ('style.css', 'estimate-core.js', 'favorites-store.js', 'estimate.js'):
             self.assertRegex(estimate_html, rf'{re.escape(name)}\?v=[a-f0-9]{{12}}')
         self.assertIn('id="estimateRows"', estimate_html)
+        favorites_html = (self.dist / 'favorites.html').read_text(encoding='utf-8')
+        for name in ('style.css', 'fees.js', 'favorites-store.js', 'favorites-page.js'):
+            self.assertRegex(favorites_html, rf'{re.escape(name)}\?v=[a-f0-9]{{12}}')
+        self.assertIn('id="savedItems"', favorites_html)
+        self.assertIn('id="compareScroll"', favorites_html)
         self.assertEqual(json.loads((self.dist / 'data/prices.json').read_text())['quotes'][0]['provider'], 'OpenRouter')
 
     def test_empty_catalog_is_never_deployed(self):

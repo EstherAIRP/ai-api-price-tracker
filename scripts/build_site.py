@@ -24,8 +24,9 @@ def build_site(source: Path, destination: Path) -> dict:
         raise ValueError("Missing history or fee policy data")
     shutil.copytree(source, destination)
     pages = {
-        "index.html": ("style.css", "fees.js", "app.js"),
-        "estimate.html": ("style.css", "estimate-core.js", "estimate.js"),
+        "index.html": ("style.css", "fees.js", "favorites-store.js", "app.js"),
+        "estimate.html": ("style.css", "estimate-core.js", "favorites-store.js", "estimate.js"),
+        "favorites.html": ("style.css", "fees.js", "favorites-store.js", "favorites-page.js"),
     }
     asset_versions = {}
     for page, assets in pages.items():

@@ -15,6 +15,14 @@
 - 費用顯示美金及參考新臺幣：GitHub Actions 每日擷取 USD/TWD 匯率，失敗時保留前一筆；頁面必要時會查詢公開匯率備援。
 - Python 標準函式庫實作資料蒐集；網站為純 HTML/CSS/JS，無付費 LLM 或後端需求。
 
+## 收藏與並排比較
+
+- 價格總覽與費用預估每筆報價新增「☆ 在用／☆ 考慮」狀態按鈕；同一模型在不同 API 供應平台分別收藏。再次點擊已選狀態可以取消，選另一個則切換分類。
+- **[我的收藏](https://estherairp.github.io/ai-api-price-tracker/favorites.html)**：按正在使用／考慮中篩選，勾選最多 4 筆報價並排比較上下文限制、最大輸出 Token、輸入與輸出價格、來源及收藏狀態。
+- 收藏僅以 `localStorage` 保存在目前瀏覽器（`api-atlas-favorites-v1`）；不需登入、不會同步其他裝置，瀏覽器清除網站資料後可能遺失。當儲存功能不可用時會提示，不會假裝成功。
+- 每日價格更新後以收藏的報價唯一 ID 對應最新資料；不再存在的模型仍能取消收藏，但會標示報價缺失而不捏造數值。
+- 收藏比較頁延續 OpenRouter Standard / Business 儲值費換算；不更動原有費用預估算法及每日更新流程。
+
 ## 安裝與上線
 
 1. 本專案已建立於 **EstherAIRP/ai-api-price-tracker**（Public；預設分支 `main`）。

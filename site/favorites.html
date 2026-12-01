@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="管理正在使用與考慮中的 AI 模型和 API 平台，並排比較上下文限制及文字 Token 單價。">
+  <title>我的收藏與模型比較 — API Atlas</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./fees.js" defer></script>
+  <script src="./favorites-store.js" defer></script>
+  <script src="./favorites-page.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand" aria-label="API Atlas">
+      <span class="brand-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <div class="brand-label">API <strong>Atlas</strong><small>PRICE INTELLIGENCE</small></div>
+    </div>
+    <nav class="top-nav" aria-label="網站導覽">
+      <a href="./index.html">價格總覽</a>
+      <a href="./estimate.html">費用預估</a>
+      <a class="favorites-nav nav-active" href="./favorites.html" aria-current="page">☆ 我的收藏 <span class="favorites-count" data-favorites-count>0</span></a>
+      <a href="./index.html#comparison">模型比較</a>
+      <a href="#favoritesAbout">使用說明</a>
+    </nav>
+    <a class="top-link" href="https://github.com/EstherAIRP/ai-api-price-tracker" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="hero favorite-hero" aria-labelledby="favoriteTitle">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> MY MODEL SHORTLIST</div>
+        <h1 id="favoriteTitle">收藏你的模型，<br><em>把選擇放在一起比較。</em></h1>
+        <p>標記「在用」或「考慮中」的模型與 API 平台，從清單勾選最多 4 筆，並排檢視上下文限制及輸入、輸出價格。</p>
+        <div class="hero-meta"><span>僅儲存在這個瀏覽器 · 不需登入</span><span class="meta-separator"></span><span id="favoriteFreshness">正在讀取價格資料…</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-grid"></div>
+        <div class="art-floating f-one">☆ <span>SAVE</span></div>
+        <div class="art-floating f-two">02 <span>SHORTLIST</span></div>
+        <div class="art-floating f-three">03 <span>COMPARE</span></div>
+      </div>
+    </section>
+    <section class="stats" aria-label="收藏概況">
+      <article class="stat-card"><div class="stat-name">全部收藏 <span class="stat-icon">☆</span></div><div class="stat-number" id="savedTotal">0</div><div class="stat-caption">模型＋供應平台</div></article>
+      <article class="stat-card"><div class="stat-name">正在使用 <span class="stat-icon">✓</span></div><div class="stat-number" id="savedUsing">0</div><div class="stat-caption">已採用的報價</div></article>
+      <article class="stat-card"><div class="stat-name">考慮中 <span class="stat-icon">◇</span></div><div class="stat-number" id="savedConsidering">0</div><div class="stat-caption">評估中的報價</div></article>
+      <article class="stat-card"><div class="stat-name">已勾選比較 <span class="stat-icon">▤</span></div><div class="stat-number" id="savedSelected">0 / 4</div><div class="stat-caption">最多同時比較 4 筆</div></article>
+    </section>
+    <section class="main-card" id="saved">
+      <div class="section-intro">
+        <div><div class="section-kicker">SAVED QUOTES</div><h2>我的模型清單</h2><p>收藏以「模型＋API 供應平台」為單位，同一模型在不同平台可各自標記。</p></div>
+        <div class="mini-caption">勾選「加入比較」即可更新下方比較表</div>
+      </div>
+      <div class="favorites-toolbar" role="group" aria-label="收藏分類">
+        <button type="button" class="chip active" data-favorite-filter="all" aria-pressed="true">全部收藏</button>
+        <button type="button" class="chip" data-favorite-filter="using" aria-pressed="false">正在使用</button>
+        <button type="button" class="chip" data-favorite-filter="considering" aria-pressed="false">考慮中</button>
+        <a class="favorites-add-link" href="./index.html#prices">＋ 到價格總覽加入模型</a>
+      </div>
+      <p class="favorites-message" id="favoriteNotice" role="status" aria-live="polite" hidden></p>
+      <div class="favorites-list" id="savedItems" aria-live="polite"></div>
+      <p class="favorites-local-note">收藏只保存在目前瀏覽器的本機儲存空間，不會自動同步到其他裝置；清除網站資料可能會遺失收藏。</p>
+    </section>
+    <section class="main-card" id="compare">
+      <div class="section-intro">
+        <div><div class="section-kicker">SIDE-BY-SIDE COMPARISON</div><h2>收藏模型並排比較</h2><p>上下文限制先行，再看輸入與輸出單價；資料取自最新發布的報價。</p></div>
+        <div class="mini-caption" id="compareSelectedText">尚未勾選模型</div>
+      </div>
+      <div class="favorites-compare-controls">
+        <span class="billing-label">OpenRouter 計費方案</span>
+        <div class="billing-switch" id="favoritePlans" role="group" aria-label="OpenRouter 計費方案">
+          <button type="button" class="billing-option active" data-plan="standard" aria-pressed="true">Standard</button>
+          <button type="button" class="billing-option" data-plan="business" aria-pressed="false">Business</button>
+        </div>
+        <span class="billing-note">只影響 OpenRouter 顯示的含費參考價</span>
+      </div>
+      <p class="favorites-compare-hint" id="compareHint" role="status" aria-live="polite">請從上方清單勾選 2～4 筆，開始並排比較。</p>
+      <div class="favorites-comparison-scroll" id="compareScroll" tabindex="0" role="region" aria-label="已收藏模型的橫向比較表"></div>
+      <div class="table-footer"><span>價格單位：USD／每百萬文字 Token</span><span>上下文與最大輸出限制由各平台模型目錄提供，缺值顯示「—」</span></div>
+    </section>
+    <section id="favoritesAbout" class="note-card">
+      <div><div class="section-kicker">LOCAL SHORTLIST</div><h2>收藏與比較說明</h2></div>
+      <div class="note-copy">
+        <p><strong>標記方式</strong>：在價格總覽或費用預估頁，按下「☆ 在用」或「☆ 考慮」便能收藏；再次點擊同一狀態可取消，點擊另一狀態則會轉換分類。</p>
+        <p><strong>跨平台</strong>：相同模型在不同 API 平台有獨立收藏與報價，不會自動合併成同一筆。</p>
+        <p><strong>比較方式</strong>：最多勾選 4 筆並排比較。手機可在表格上左右滑動；列表仍可瀏覽所有收藏。</p>
+        <p><strong>計費</strong>：OpenRouter 的 Standard／Business 切換會在輸入與輸出報價中攤提儲值手續費；Standard 最低 $0.80 儲值手續費未另計，亦不含稅或其他額外收費。輸入、輸出數量不同時，不可將兩個單價相加視為使用成本。</p>
+        <p><strong>資料更新</strong>：模型報價會隨網站每日資料更新；若原本收藏的報價已從目錄移除，仍保留標記，但無法加入比較直到資料恢復。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>© API Atlas · Saved on this browser</span><span>報價為參考資料，實際計費請以供應平台帳單為準。</span></footer>
+</div>
+</body>
+</html>

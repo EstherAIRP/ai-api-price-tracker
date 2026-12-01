@@ -156,6 +156,16 @@ function setupListeners() {
     const button=event.target.closest('button[data-sort]');
     if(button && toggleSort(button.dataset.sort)) render();
   });
+  window.addEventListener('storage', event => {
+    if (event.key === window.ApiFavorites?.KEY) {
+      window.ApiFavorites.refreshCount();
+      render();
+    }
+  });
+  window.addEventListener('pageshow', () => {
+    window.ApiFavorites?.refreshCount();
+    if (state.quotes.length) render();
+  });
   $('estimateMore').addEventListener('click',()=>{state.mobileShown+=24;render();});
   window.matchMedia('(max-width:750px)').addEventListener('change',render);
   document.addEventListener('click',event=>{
@@ -266,14 +276,20 @@ function renderTable(inputs) {
     source.append(el('span','source-tag'+(q.verification==='provider_api'?' direct':'')+
       (q.status!=='current'?' stale':''),
       q.status==='stale'?'前次有效值':q.verification==='provider_api'?'平台 API':'社群彙整'));
-    row.append(source,el('td','open-arrow','↗'));
+    const favoriteCell=el('td','favorite-cell');
+    favoriteCell.setAttribute('data-label','收藏標記');
+    if(window.ApiFavorites?.createControls)
+      favoriteCell.append(window.ApiFavorites.createControls(q.id));
+    row.append(source,favoriteCell,el('td','open-arrow','↗'));
     const choose=()=>{
       state.selected=q.id;
       renderTable(inputs);
       renderDetail(inputs);
       if(window.matchMedia('(max-width:750px)').matches) $('comparison').scrollIntoView({behavior:'smooth'});
     };
-    row.addEventListener('click',event=>{ if (!event.target.closest('.fee-info-button')) choose(); });
+    row.addEventListener('click',event=>{
+      if (!event.target.closest('.fee-info-button, .favorite-actions')) choose();
+    });
     row.addEventListener('keydown',event=>{
       if(event.target===row && (event.key==='Enter'||event.key===' ')){event.preventDefault();choose();}
     });
@@ -402,6 +418,7 @@ async function loadFx() {
 }
 async function init() {
   setupListeners();
+  window.ApiFavorites?.refreshCount();
   renderSummary(readInputs());
   try{
     const result=await Promise.all([

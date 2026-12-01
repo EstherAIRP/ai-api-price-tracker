@@ -139,6 +139,16 @@ function setupListeners() {
     const button = event.target.closest('button[data-sort]');
     if (button && toggleSort(button.dataset.sort)) renderTable();
   });
+  window.addEventListener('storage', event => {
+    if (event.key === window.ApiFavorites?.KEY) {
+      window.ApiFavorites.refreshCount();
+      renderTable();
+    }
+  });
+  window.addEventListener('pageshow', () => {
+    window.ApiFavorites?.refreshCount();
+    if (state.quotes.length) renderTable();
+  });
   $('priceMore').addEventListener('click', () => {
     state.mobileShown += 24;
     renderTable();
@@ -276,12 +286,22 @@ function renderTable() {
       q.status === 'anomaly_hold' ? '異常暫緩' : q.status === 'stale' ? '前次有效值' : q.verification === 'provider_api' ? '平台 API' : '社群彙整');
     sourceCell.append(src);
     const arrow = el('td', 'open-arrow', '↗');
-    tr.append(modelCell, providerCell, contextCell, inputCell, outputCell, sourceCell, arrow);
+    const favoriteCell = el('td', 'favorite-cell');
+    favoriteCell.setAttribute('data-label', '收藏標記');
+    if (window.ApiFavorites?.createControls)
+      favoriteCell.append(window.ApiFavorites.createControls(q.id));
+    tr.append(modelCell, providerCell, contextCell, inputCell, outputCell, sourceCell, favoriteCell, arrow);
     const choose = () => { state.selectedQuoteId = q.id; renderTable(); renderDetail();
       if (window.matchMedia('(max-width: 750px)').matches) $('comparison').scrollIntoView({behavior:'smooth'});
     };
-    tr.addEventListener('click', event => { if (!event.target.closest('.fee-info-button')) choose(); });
-    tr.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); } });
+    tr.addEventListener('click', event => {
+      if (!event.target.closest('.fee-info-button, .favorite-actions')) choose();
+    });
+    tr.addEventListener('keydown', event => {
+      if (event.target === tr && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault(); choose();
+      }
+    });
     fragment.appendChild(tr);
   }
   tbody.appendChild(fragment);
@@ -388,6 +408,7 @@ function renderChart(chosen) {
 }
 async function init() {
   setupListeners();
+  window.ApiFavorites?.refreshCount();
   try {
     const [pricesResponse, historyResponse, feeResponse] = await Promise.all([
       fetch('./data/prices.json', {cache:'no-store'}),
