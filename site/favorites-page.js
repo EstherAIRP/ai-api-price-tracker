@@ -89,7 +89,7 @@ function renderSaved(saved) {
     const empty=el('div','favorites-empty');
     empty.append(el('span','empty-icon','☆'));
     empty.append(el('h3','',state.filter==='all'?'尚未收藏任何模型':'這個分類目前沒有收藏'));
-    empty.append(el('p','','回到價格總覽，在報價旁選擇「在用」或「考慮中」，就可以放進這份清單。'));
+    empty.append(el('p','','回到價格總覽，在報價旁選擇「使用中」或「考慮中」，就可以放進這份清單。'));
     const link=el('a','favorites-add-link','前往價格總覽 ↗');
     link.href='./index.html#prices';
     empty.append(link);
@@ -178,7 +178,7 @@ function renderMatrix(saved) {
     row.append(name);
     row.append(makeDataCell(el('span',
       saved[q.id]==='using'?'favorite-status using':'favorite-status considering',
-      saved[q.id]==='using'?'★ 正在使用':'☆ 考慮中')));
+      saved[q.id]==='using'?'★ 使用中':'☆ 考慮中')));
     const context=contextTokens(q);
     const contextTag=el('span','context-value',contextLabel(context));
     contextTag.title=context===null?'來源未提供上下文限制':context.toLocaleString('en-US')+' Token';

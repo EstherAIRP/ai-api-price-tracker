@@ -3,7 +3,7 @@
   'use strict';
   const KEY = 'api-atlas-favorites-v1';
   const MAX_ITEMS = 500;
-  const LABELS = Object.freeze({using:'在用', considering:'考慮中'});
+  const LABELS = Object.freeze({using:'使用中', considering:'考慮中'});
   const VALID = Object.keys(LABELS);
 
   function storageOrNull(explicit) {

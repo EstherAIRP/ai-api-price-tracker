@@ -185,3 +185,20 @@ test('More than four saved models can be selected and compared without a cap',()
     /MAX_COMPARE|最多只能同時比較|slice\(0,MAX_COMPARE\)/
   );
 });
+
+test('Using status is displayed as 使用中 while stored value stays using',()=>{
+  assert.equal(store.labels.using,'使用中');
+  assert.equal(store.labels.considering,'考慮中');
+  const mem=memoryStorage();
+  assert.equal(store.setStatus('provider::model','using',mem),true);
+  assert.equal(store.statusOf('provider::model',mem),'using');
+  const html=fs.readFileSync(path.join(root,'site/favorites.html'),'utf8');
+  const js=fs.readFileSync(path.join(root,'site/favorites-page.js'),'utf8');
+  const index=fs.readFileSync(path.join(root,'site/index.html'),'utf8');
+  assert.ok(html.includes('data-favorite-filter="using" aria-pressed="false">使用中</button>'));
+  assert.ok(html.includes('標記「使用中」'));
+  assert.ok(js.includes('★ 使用中'));
+  assert.ok(index.includes('標記「使用中」'));
+  assert.ok(!html.includes('「在用」'));
+  assert.ok(!js.includes('「在用」'));
+});

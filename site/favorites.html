@@ -33,7 +33,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> MY MODEL SHORTLIST</div>
         <h1 id="favoriteTitle">收藏你的模型，<br><em>把選擇放在一起比較。</em></h1>
-        <p>標記「在用」或「考慮中」的模型與 API 平台，從清單自由勾選模型，並排檢視上下文限制及輸入、輸出價格。</p>
+        <p>標記「使用中」或「考慮中」的模型與 API 平台，從清單自由勾選模型，並排檢視上下文限制及輸入、輸出價格。</p>
         <div class="hero-meta"><span>僅儲存在這個瀏覽器 · 不需登入</span><span class="meta-separator"></span><span id="favoriteFreshness">正在讀取價格資料…</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -45,7 +45,7 @@
     </section>
     <section class="stats" aria-label="收藏概況">
       <article class="stat-card"><div class="stat-name">全部收藏 <span class="stat-icon">☆</span></div><div class="stat-number" id="savedTotal">0</div><div class="stat-caption">模型＋供應平台</div></article>
-      <article class="stat-card"><div class="stat-name">正在使用 <span class="stat-icon">✓</span></div><div class="stat-number" id="savedUsing">0</div><div class="stat-caption">已採用的報價</div></article>
+      <article class="stat-card"><div class="stat-name">使用中 <span class="stat-icon">✓</span></div><div class="stat-number" id="savedUsing">0</div><div class="stat-caption">已採用的報價</div></article>
       <article class="stat-card"><div class="stat-name">考慮中 <span class="stat-icon">◇</span></div><div class="stat-number" id="savedConsidering">0</div><div class="stat-caption">評估中的報價</div></article>
       <article class="stat-card"><div class="stat-name">已勾選比較 <span class="stat-icon">▤</span></div><div class="stat-number" id="savedSelected">0 筆</div><div class="stat-caption">自由選擇比較模型</div></article>
     </section>
@@ -56,7 +56,7 @@
       </div>
       <div class="favorites-toolbar" role="group" aria-label="收藏分類">
         <button type="button" class="chip active" data-favorite-filter="all" aria-pressed="true">全部收藏</button>
-        <button type="button" class="chip" data-favorite-filter="using" aria-pressed="false">正在使用</button>
+        <button type="button" class="chip" data-favorite-filter="using" aria-pressed="false">使用中</button>
         <button type="button" class="chip" data-favorite-filter="considering" aria-pressed="false">考慮中</button>
         <a class="favorites-add-link" href="./index.html#prices">＋ 到價格總覽加入模型</a>
       </div>
@@ -84,7 +84,7 @@
     <section id="favoritesAbout" class="note-card">
       <div><div class="section-kicker">LOCAL SHORTLIST</div><h2>收藏與比較說明</h2></div>
       <div class="note-copy">
-        <p><strong>標記方式</strong>：在價格總覽或費用預估頁，按下「☆ 在用」或「☆ 考慮」便能收藏；再次點擊同一狀態可取消，點擊另一狀態則會轉換分類。</p>
+        <p><strong>標記方式</strong>：在價格總覽或費用預估頁，按下「☆ 使用中」或「☆ 考慮」便能收藏；再次點擊同一狀態可取消，點擊另一狀態則會轉換分類。</p>
         <p><strong>跨平台</strong>：相同模型在不同 API 平台有獨立收藏與報價，不會自動合併成同一筆。</p>
         <p><strong>比較方式</strong>：可自由勾選任意數量，模型各占一列、比較指標各占一欄。手機可左右滑動比較表，第一欄模型名稱會固定顯示；列表仍可瀏覽所有收藏。</p>
         <p><strong>計費</strong>：OpenRouter 的 Standard／Business 切換會在輸入與輸出報價中攤提儲值手續費；Standard 最低 $0.80 儲值手續費未另計，亦不含稅或其他額外收費。輸入、輸出數量不同時，不可將兩個單價相加視為使用成本。</p>
