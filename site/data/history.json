@@ -2285,6 +2285,60 @@
       "id": "openrouter::google/gemini-4-carbon:batch",
       "input_usd_m": 2.0,
       "output_usd_m": 10.0
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::deepseek/deepseek-r1-0528",
+      "input_usd_m": 0.5,
+      "output_usd_m": 2.15
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-flash-0731",
+      "input_usd_m": 0.13,
+      "output_usd_m": 0.23
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-pro",
+      "input_usd_m": 0.61192,
+      "output_usd_m": 1.5875
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-pro-0813",
+      "input_usd_m": 0.275,
+      "output_usd_m": 4.3
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.051,
+      "output_usd_m": 0.48
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.02,
+      "output_usd_m": 0.2
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "together::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1017:tee",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-03T11:20:19+08:00",
+      "id": "openrouter::openai/gpt-oss-120b",
+      "input_usd_m": 0.03,
+      "output_usd_m": 0.187
     }
   ],
   "schema_version": 1
