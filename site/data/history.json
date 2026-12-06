@@ -2441,6 +2441,42 @@
       "id": "openrouter::openai/gpt-oss-120b",
       "input_usd_m": 0.09,
       "output_usd_m": 0.36
+    },
+    {
+      "at": "2026-12-06T20:46:55+08:00",
+      "id": "openrouter::deepseek/deepseek-chat",
+      "input_usd_m": 0.32,
+      "output_usd_m": 0.89
+    },
+    {
+      "at": "2026-12-06T20:46:55+08:00",
+      "id": "openrouter::deepseek/deepseek-v3.2",
+      "input_usd_m": 0.28,
+      "output_usd_m": 0.42
+    },
+    {
+      "at": "2026-12-06T20:46:55+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-flash-0731",
+      "input_usd_m": 0.06,
+      "output_usd_m": 0.18
+    },
+    {
+      "at": "2026-12-06T20:46:55+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-pro",
+      "input_usd_m": 0.89,
+      "output_usd_m": 1.5069
+    },
+    {
+      "at": "2026-12-06T20:46:55+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-06T20:46:55+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
     }
   ],
   "schema_version": 1
