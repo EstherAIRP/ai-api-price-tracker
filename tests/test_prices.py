@@ -125,5 +125,200 @@ class PublishTests(unittest.TestCase):
                     prices.publish()
 
 
+
+
+class MistralTests(unittest.TestCase):
+    def test_full_entry_uses_exact_catalog_identity_for_direct_prices(self):
+        raw = 'mistralai/mistral-large-4-0'
+        canonical = 'mistral/mistral-large-4'
+        catalog = {'openrouter': {'models': {
+            raw: {'canonical_model_id': canonical,
+                  'cost': {'input': 1, 'output': 3},
+                  'limit': {'context': 32000, 'output': 8000}},
+        }}}
+        router = {'data': [
+            {'id': raw, 'pricing': {'prompt': '0.000002', 'completion': '0.000004'},
+             'top_provider': {'context_length': 128000, 'max_completion_tokens': 16000}},
+            {'id': raw + ':free', 'pricing': {'prompt': '0', 'completion': '0'}},
+            {'id': 'mistralai/mistral-large-latest',
+             'pricing': {'prompt': '0.000003', 'completion': '0.000005'}},
+        ]}
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            stage, published, history = (base / name for name in ('stage.json', 'pub.json', 'hist.json'))
+            with patch.object(prices, 'STAGING', stage), patch.object(prices, 'PUBLISHED', published), \
+                    patch.object(prices, 'HISTORY', history), patch('sys.argv', ['prices.py', 'full']), \
+                    patch.object(prices, 'fetch_json', side_effect=[catalog, router]):
+                prices.main()
+            rows = json.loads(published.read_text('utf-8'))['quotes']
+            self.assertEqual(len(rows), 3)
+            direct = next(row for row in rows if row['model_id'] == canonical)
+            self.assertEqual(direct['source'], 'OpenRouter API')
+            self.assertEqual((direct['input_usd_m'], direct['output_usd_m']), (2, 4))
+            self.assertEqual((direct['context_window_tokens'], direct['max_output_tokens']), (128000, 16000))
+            self.assertEqual(direct['source_url'], 'https://openrouter.ai/' + raw)
+            self.assertEqual({row['model_id'] for row in rows}, {
+                canonical, 'mistral/mistral-large-4-0:free', 'mistral/mistral-large-latest'})
+
+    def test_full_entry_direct_prices_survive_catalog_failure_or_invalid_mapping(self):
+        raw = 'mistralai/mistral-large-4-0'
+        router = {'data': [
+            {'id': raw, 'pricing': {'prompt': '0.000002', 'completion': '0.000004'}},
+            {'id': 'mistralai/mistral-embed',
+             'pricing': {'prompt': '0.000001', 'completion': '0'}},
+        ]}
+        for bad_mapping in ('openai/gpt-test', 'mistral/mistral-embed', None, {}, 'unknown/model'):
+            catalog = {'openrouter': {'models': {
+                raw: {'canonical_model_id': bad_mapping},
+                'mistralai/mistral-embed': {'canonical_model_id': 'mistral/mistral-large-4'},
+            }}}
+            for source in (catalog, RuntimeError('catalog unavailable')):
+                with self.subTest(mapping=bad_mapping, source=type(source).__name__), \
+                        tempfile.TemporaryDirectory() as temp:
+                    base = Path(temp)
+                    stage, published, history = (base / name for name in ('stage.json', 'pub.json', 'hist.json'))
+                    with patch.object(prices, 'STAGING', stage), patch.object(prices, 'PUBLISHED', published), \
+                            patch.object(prices, 'HISTORY', history), patch('sys.argv', ['prices.py', 'full']), \
+                            patch.object(prices, 'fetch_json', side_effect=[source, router]):
+                        prices.main()
+                    rows = json.loads(published.read_text('utf-8'))['quotes']
+                    self.assertEqual(len(rows), 1)
+                    self.assertEqual(rows[0]['model_id'], 'mistral/mistral-large-4-0')
+                    self.assertEqual(rows[0]['source'], 'OpenRouter API')
+
+    def test_mistral_ids_keep_versions_and_require_explicit_identity(self):
+        for model in ('mistral-large-latest', 'ministral-8b-2512',
+                      'codestral-2508', 'magistral-medium-latest',
+                      'mixtral-8x7b-instruct', 'pixtral-large-2502',
+                      'devstral-small-2507', 'open-mistral-7b'):
+            with self.subTest(model=model):
+                canonical = 'mistral/' + model
+                self.assertEqual(prices.normalized_id(model, provider='mistral'), canonical)
+                self.assertEqual(prices.normalized_id('mistralai/' + model), canonical)
+                self.assertEqual(prices.family_from_id(canonical), 'Mistral')
+        self.assertEqual(prices.normalized_id('mistralai/mistral-large:free'),
+                         'mistral/mistral-large:free')
+        self.assertNotEqual(prices.normalized_id('mistralai/mistral-large-latest'),
+                            prices.normalized_id('mistralai/mistral-large-2512'))
+        self.assertIsNone(prices.normalized_id('codestral-2508'))
+        self.assertIsNone(prices.normalized_id('other/mistral-large-latest'))
+        self.assertIsNone(prices.normalized_id('deepseek-v4-test', provider='mistral'))
+        for model in ('mistral-embed', 'mistral-embed-latest', 'codestral-embed-2505',
+                      'mistral-ocr-latest', 'mistral-moderation-latest',
+                      'voxtral-small-latest', 'voxtral-mini-tts-latest'):
+            with self.subTest(excluded=model):
+                self.assertIsNone(prices.normalized_id(model, provider='mistral'))
+                self.assertIsNone(prices.normalized_id('mistralai/' + model))
+
+    def test_catalog_mistral_quotes_preserve_source_identity_and_limits(self):
+        # Deliberately omit type: Models.dev also publishes embedding/OCR this way.
+        models = {model: {'name': model, 'cost': {'input': 1, 'output': 3},
+                         'limit': {'context': 128000, 'output': 32000}}
+                  for model in ('mistral-large-latest', 'ministral-8b-2512',
+                                'codestral-2508', 'magistral-medium-latest',
+                                'mistral-embed', 'codestral-embed-2505',
+                                'mistral-ocr-latest', 'voxtral-small-latest',
+                                'deepseek-v4-test', 'zai-glm-test')}
+        models['mistral-small-bad-price'] = {'cost': {'input': None, 'output': 3}}
+        models['mistral-small-embedding-type'] = {'type': 'embedding',
+                                                'cost': {'input': 1, 'output': 3}}
+        sample = {
+            'mistral': {'name': 'Mistral', 'models': models},
+            'openrouter': {'models': {
+                'mistralai/codestral-2508': {'cost': {'input': 2, 'output': 4}},
+                'vendor/name-only': {'name': 'Codestral 25.08',
+                                     'cost': {'input': 2, 'output': 4}},
+                'vendor/explicit': {'canonical_model_id': 'mistral/codestral-2508',
+                                    'cost': {'input': 3, 'output': 5}},
+            }},
+        }
+        rows = prices.parse_catalog(sample, NOW)
+        official = [row for row in rows if row['provider'] == 'Mistral']
+        self.assertEqual(len(official), 4)
+        self.assertEqual(len(rows), 6)
+        for row in official:
+            self.assertEqual(row['family'], 'Mistral')
+            self.assertEqual(row['provider_type'], 'official_channel')
+            self.assertEqual(row['verification'], 'community_catalog')
+            self.assertEqual(row['source_url'], 'https://models.dev/providers/mistral/')
+            self.assertEqual(row['official_reference'],
+                             'https://docs.mistral.ai/inference/pricing?currency=usd')
+            self.assertEqual(row['context_window_tokens'], 128000)
+            self.assertEqual(row['max_output_tokens'], 32000)
+        peers = [row for row in rows if row['model_id'] == 'mistral/codestral-2508']
+        self.assertEqual({row['provider'] for row in peers}, {'Mistral', 'OpenRouter'})
+        self.assertEqual({row['id'] for row in peers},
+                         {'mistral::mistral/codestral-2508',
+                          'openrouter::mistral/codestral-2508'})
+        self.assertEqual(next(row for row in peers if row['provider'] == 'OpenRouter')
+                         ['provider_type'], 'third_party')
+
+    def test_openrouter_mistral_units_and_non_text_exclusions(self):
+        payload = {'data': [
+            {'id': 'mistralai/codestral-2508',
+             'pricing': {'prompt': '0.000002', 'completion': '0.000004'},
+             'context_length': 256000,
+             'top_provider': {'context_length': 128000, 'max_completion_tokens': 16000}},
+            {'id': 'mistralai/mistral-large:free',
+             'pricing': {'prompt': '0', 'completion': '0'}},
+            {'id': 'mistralai/mistral-embed',
+             'pricing': {'prompt': '0.000001', 'completion': '0'}},
+            {'id': 'mistralai/voxtral-small-latest',
+             'pricing': {'prompt': '0.000001', 'completion': '0.000003'}},
+        ]}
+        rows = prices.parse_openrouter(payload, NOW)
+        self.assertEqual(len(rows), 2)
+        row = rows[0]
+        self.assertEqual(row['id'], 'openrouter::mistral/codestral-2508')
+        self.assertEqual((row['input_usd_m'], row['output_usd_m']), (2, 4))
+        self.assertEqual(row['verification'], 'provider_api')
+        self.assertEqual(row['source_url'], 'https://openrouter.ai/mistralai/codestral-2508')
+        self.assertEqual((row['context_window_tokens'], row['max_output_tokens']), (128000, 16000))
+        self.assertEqual(rows[1]['model_id'], 'mistral/mistral-large:free')
+        self.assertEqual(rows[1]['input_usd_m'], 0)
+
+    def test_full_entry_keeps_mistral_on_missing_source_and_holds_anomaly(self):
+        catalog = {'mistral': {'models': {
+            'codestral-2508': {'cost': {'input': 1, 'output': 3}}
+        }}}
+        router = {'data': [{'id': 'openai/gpt-test',
+                           'pricing': {'prompt': '0.000001', 'completion': '0.000003'}}]}
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            stage, published, history = (base / name for name in ('stage.json', 'pub.json', 'hist.json'))
+            with patch.object(prices, 'STAGING', stage), patch.object(prices, 'PUBLISHED', published), \
+                    patch.object(prices, 'HISTORY', history), patch('sys.argv', ['prices.py', 'full']):
+                with patch.object(prices, 'fetch_json', side_effect=[catalog, router]):
+                    prices.main()
+                first = json.loads(published.read_text('utf-8'))
+                original = next(row for row in first['quotes'] if row['provider'] == 'Mistral')
+                self.assertEqual(original['status'], 'current')
+                self.assertEqual(original['id'], 'mistral::mistral/codestral-2508')
+                self.assertIn(original['id'], {row['id'] for row in json.loads(history.read_text('utf-8'))['events']})
+
+                # Run again in the same directory: missing provider retains its last price.
+                with patch.object(prices, 'fetch_json', side_effect=[{'mistral': {'models': {}}}, router]):
+                    prices.main()
+                second = json.loads(published.read_text('utf-8'))
+                held = next(row for row in second['quotes'] if row['id'] == original['id'])
+                self.assertEqual(held['status'], 'stale')
+                self.assertEqual((held['input_usd_m'], held['output_usd_m']), (1, 3))
+                self.assertEqual(next(row for row in second['quotes'] if row['provider'] == 'OpenRouter')['status'], 'current')
+
+                with patch.object(prices, 'fetch_json', side_effect=[RuntimeError('source unavailable'), router]):
+                    prices.main()
+                failed = json.loads(published.read_text('utf-8'))
+                self.assertFalse(failed['sources'][0]['ok'])
+                self.assertEqual(next(row for row in failed['quotes'] if row['id'] == original['id'])['status'], 'stale')
+
+                catalog['mistral']['models']['codestral-2508']['cost']['input'] = 10
+                with patch.object(prices, 'fetch_json', side_effect=[catalog, router]):
+                    prices.main()
+                final = json.loads(published.read_text('utf-8'))
+                held = next(row for row in final['quotes'] if row['id'] == original['id'])
+                self.assertEqual(held['status'], 'anomaly_hold')
+                self.assertEqual(held['input_usd_m'], 1)
+                self.assertEqual(final['anomalies'][0]['id'], original['id'])
+
 if __name__ == '__main__':
     unittest.main()

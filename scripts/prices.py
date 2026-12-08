@@ -29,7 +29,7 @@ OPENROUTER_MODELS = 'https://openrouter.ai/api/v1/models'
 
 FAMILIES = {
     'openai': 'GPT', 'google': 'Gemini', 'anthropic': 'Claude',
-    'deepseek': 'DeepSeek', 'xai': 'Grok',
+    'deepseek': 'DeepSeek', 'xai': 'Grok', 'mistral': 'Mistral',
 }
 # These links are the first-party price references, NOT evidence that today's
 # numbers were scraped or verified against those pages.
@@ -39,13 +39,14 @@ OFFICIAL_PRICING = {
     'Claude': 'https://www.anthropic.com/pricing#api',
     'DeepSeek': 'https://api-docs.deepseek.com/quick_start/pricing',
     'Grok': 'https://docs.x.ai/developers/models',
+    'Mistral': 'https://docs.mistral.ai/inference/pricing?currency=usd',
 }
 # Explicitly scoped hosts; unknown providers are not silently presented as
 # one of the user's requested platforms.
 PROVIDER_NAMES = {
     'openai': 'OpenAI', 'google': 'Google Gemini',
     'anthropic': 'Anthropic', 'deepseek': 'DeepSeek', 'xai': 'xAI',
-    'openrouter': 'OpenRouter',
+    'mistral': 'Mistral', 'openrouter': 'OpenRouter',
     'together': 'Together AI', 'togetherai': 'Together AI',
     'fireworks': 'Fireworks AI', 'fireworks-ai': 'Fireworks AI',
     'siliconflow': 'SiliconFlow', 'silicon-flow': 'SiliconFlow',
@@ -53,20 +54,23 @@ PROVIDER_NAMES = {
 }
 PROVIDER_CODES = {
     'OpenAI': 'openai', 'Google Gemini': 'google', 'Anthropic': 'anthropic',
-    'DeepSeek': 'deepseek', 'xAI': 'xai', 'OpenRouter': 'openrouter',
+    'DeepSeek': 'deepseek', 'xAI': 'xai', 'Mistral': 'mistral',
+    'OpenRouter': 'openrouter',
     'Together AI': 'together', 'Fireworks AI': 'fireworks',
     'SiliconFlow': 'siliconflow', 'Novita AI': 'novita',
 }
-OFFICIAL_PROVIDERS = {'OpenAI', 'Google Gemini', 'Anthropic', 'DeepSeek', 'xAI'}
+OFFICIAL_PROVIDERS = {'OpenAI', 'Google Gemini', 'Anthropic', 'DeepSeek', 'xAI', 'Mistral'}
 LAB_ALIASES = {
     'openai': 'openai', 'google': 'google', 'google-ai': 'google',
     'anthropic': 'anthropic', 'deepseek': 'deepseek',
-    'x-ai': 'xai', 'xai': 'xai',
+    'x-ai': 'xai', 'xai': 'xai', 'mistral': 'mistral', 'mistralai': 'mistral',
 }
 FAMILY_PREFIXES = {
     'GPT': ('gpt-', 'chatgpt-', 'o1', 'o3', 'o4'),
     'Gemini': ('gemini-',), 'Claude': ('claude-',),
     'DeepSeek': ('deepseek-',), 'Grok': ('grok-',),
+    'Mistral': ('mistral-', 'ministral-', 'codestral-', 'magistral-',
+                'mixtral-', 'pixtral-', 'devstral-', 'open-mistral-', 'open-mixtral-'),
 }
 
 
@@ -141,6 +145,12 @@ def family_from_id(canonical: str) -> str | None:
     if not lab:
         return None
     fam = FAMILIES[lab]
+    # Mistral also uses its brand prefix for embeddings, OCR and moderation.
+    # These are not text-generation quotes, even when the catalog omits type.
+    if fam == 'Mistral' and bits[1].startswith((
+            'mistral-embed', 'codestral-embed', 'mistral-ocr', 'mistral-moderation',
+            'mistral-audio', 'mistral-voice', 'mistral-transcribe', 'mistral-tts')):
+        return None
     if bits[1].startswith(FAMILY_PREFIXES[fam]):
         return fam
     return None
@@ -241,14 +251,42 @@ def parse_catalog(payload: object, collected_at: str) -> list[dict]:
     return quotes
 
 
-def parse_openrouter(payload: object, collected_at: str) -> list[dict]:
+def openrouter_mistral_ids(payload: object) -> dict[str, str]:
+    """Use published raw-ID links only; never infer Mistral version aliases."""
+    if not isinstance(payload, dict):
+        return {}
+    host = payload.get('openrouter')
+    models = host.get('models') if isinstance(host, dict) else None
+    if not isinstance(models, dict):
+        return {}
+    identities = {}
+    for raw, record in models.items():
+        if not isinstance(raw, str) or not isinstance(record, dict):
+            continue
+        original = normalized_id(raw)
+        target = normalized_id('', record.get('canonical_model_id'))
+        # Keep this addition scoped to supported Mistral generation models.
+        # An embedding or another lab must not become a Mistral generation quote.
+        if (original and target and family_from_id(original) == 'Mistral'
+                and family_from_id(target) == 'Mistral'):
+            identities[raw] = target
+    return identities
+
+
+def parse_openrouter(payload: object, collected_at: str,
+                     canonical_ids: dict[str, str] | None = None) -> list[dict]:
     if not isinstance(payload, dict) or not isinstance(payload.get('data'), list):
         raise ValueError('OpenRouter response missing data[]')
     rows = []
     for model in payload['data']:
         if not isinstance(model, dict):
             continue
-        canonical = normalized_id(str(model.get('id', '')))
+        raw_id = str(model.get('id', ''))
+        canonical = normalized_id(raw_id)
+        linked = normalized_id('', (canonical_ids or {}).get(raw_id))
+        if (canonical and linked and family_from_id(canonical) == 'Mistral'
+                and family_from_id(linked) == 'Mistral'):
+            canonical = linked
         costs = model.get('pricing')
         if not canonical or not isinstance(costs, dict):
             continue
@@ -293,13 +331,19 @@ def collect() -> None:
     timestamp = iso_time()
     results: list[dict] = []
     statuses = []
+    canonical_ids = {}
     for name, url, parser, token in [
         ('Models.dev', MODEL_CATALOG, parse_catalog, None),
         ('OpenRouter', OPENROUTER_MODELS, parse_openrouter,
          os.environ.get('OPENROUTER_API_KEY') or None),
     ]:
         try:
-            rows = parser(fetch_json(url, token), timestamp)
+            payload = fetch_json(url, token)
+            if name == 'Models.dev':
+                rows = parser(payload, timestamp)
+                canonical_ids = openrouter_mistral_ids(payload)
+            else:
+                rows = parser(payload, timestamp, canonical_ids)
             if not rows:
                 raise ValueError('Source returned zero supported prices')
             results.extend(rows)

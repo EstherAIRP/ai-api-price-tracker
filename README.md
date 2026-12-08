@@ -1,6 +1,6 @@
 # API Atlas — AI API Price Tracker
 
-一個無後端、每天自動更新的 AI API 價格比較網站，涵蓋 GPT、Gemini、Claude、DeepSeek、Grok，以及 OpenRouter、Together AI、Fireworks AI、SiliconFlow、Novita AI 等平台（以資料來源實際收錄為準）。
+一個無後端、每天自動更新的 AI API 價格比較網站，涵蓋 GPT、Gemini、Claude、DeepSeek、Grok、Mistral，以及 OpenRouter、Together AI、Fireworks AI、SiliconFlow、Novita AI 等平台（以資料來源實際收錄為準）。
 
 ## 主要功能
 
@@ -72,7 +72,9 @@ python -m http.server --directory site 8080
 
 - [Models.dev API](https://models.dev/api.json)：涵蓋多家模型及平台的**社群彙整**價格與上下文限制（`limit.context`）、最大輸出限制（`limit.output`）。記錄中的「官方通路」是指官方提供的 API 通路，不代表直接從官方價格頁擷取、即時核對或保證成交價。
 - [OpenRouter 模型 API](https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties)：當平台允許讀取時直接取得 OpenRouter 價格及上下文限制（優先使用 top provider 的有效限制，否則使用模型目錄值），取代相同模型的 Models.dev 彙整值。若回傳 HTTP 401，可在 **Settings → Secrets and variables → Actions** 設定選用的 `OPENROUTER_API_KEY`（不可提交到儲存庫）。
-- 官方價格參考： [OpenAI](https://openai.com/api/pricing/)、[Gemini](https://ai.google.dev/gemini-api/docs/pricing)、[Claude](https://www.anthropic.com/pricing#api)、[DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)、[xAI](https://docs.x.ai/developers/models)。這些是**核對連結**，並非目前自動化直接擷取來源。
+- 官方價格參考： [OpenAI](https://openai.com/api/pricing/)、[Gemini](https://ai.google.dev/gemini-api/docs/pricing)、[Claude](https://www.anthropic.com/pricing#api)、[DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)、[xAI](https://docs.x.ai/developers/models)、[Mistral](https://docs.mistral.ai/inference/pricing?currency=usd)。這些是**核對連結**，並非目前自動化直接擷取來源。
+
+Mistral 官方平台與模型系列已納入每日追蹤，涵蓋資料來源可辨識的 Mistral、Ministral、Codestral、Magistral、Mixtral、Pixtral、Devstral 等文字生成模型。語音、嵌入、OCR 與審核分類模型不納入；具備圖片輸入能力的模型也只比較文字 Token 價格。第三方平台必須提供明確的模型識別碼；不合併 `latest`、日期版本或免費變體。
 
 ### 限制
 
