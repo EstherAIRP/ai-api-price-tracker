@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const favorites = window.ApiFavorites;
 const state = {
   quotes:new Map(), policies:null, filter:'all', plan:'standard',
-  selected:new Set(), published:null, error:null
+  selected:new Set(), published:null, error:null, randomSample:[]
 };
 
 function el(tag, className='', value) {
@@ -205,6 +205,86 @@ function renderMatrix(saved) {
   table.append(thead,tbody);
   root.append(table);
 }
+function cleanShowcaseName(q) {
+  return String(q.model_name || q.model_id || '')
+    .replace(/^[^:/]+:\s*/, '')
+    .replace(/^[^/]+\//, '')
+    .trim() || q.model_id;
+}
+function showcaseMoney(value) {
+  if (typeof value!=='number'||!Number.isFinite(value)||value<0) return '—';
+  if (value>0&&value<0.01) return '$'+value.toFixed(3);
+  if (value<10) return '$'+value.toFixed(2);
+  return '$'+(Number.isInteger(value)?value.toFixed(1):value.toFixed(2));
+}
+function pickRandomSample(quotes, count=3) {
+  const clean=quotes.filter(q=>q.status==='current'
+    &&typeof q.input_usd_m==='number'&&q.input_usd_m>0
+    &&typeof q.output_usd_m==='number'&&q.output_usd_m>0
+    &&!String(q.model_id).includes(':'));
+  const pool=clean.length>=count?clean:quotes;
+  const copy=[...pool];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  const picked=[],seenFam=new Set(),seenId=new Set();
+  for(const q of copy){
+    if(picked.length>=count)break;
+    if(!seenFam.has(q.family)){picked.push(q);seenFam.add(q.family);seenId.add(q.id);}
+  }
+  for(const q of copy){
+    if(picked.length>=count)break;
+    if(!seenId.has(q.id)){picked.push(q);seenId.add(q.id);}
+  }
+  return picked;
+}
+function renderFavoriteShowcase(saved) {
+  const container=$('favoriteShowcaseRows');
+  if(!container||!state.quotes.size)return;
+  const entries=[];
+  for(const [id,tag] of Object.entries(saved||{})){
+    if(entries.length>=3)break;
+    const q=state.quotes.get(id);
+    if(q)entries.push({q,tag});
+  }
+  for(const q of state.randomSample){
+    if(entries.length>=3)break;
+    if(!entries.some(e=>e.q.id===q.id))entries.push({q,tag:null});
+  }
+  if(!entries.length)return;
+  const totals=entries.map(({q})=>{
+    const inp=textMoney(q,'input_usd_m')??q.input_usd_m??0;
+    const out=textMoney(q,'output_usd_m')??q.output_usd_m??0;
+    return Math.log1p(Math.max(0,inp+out));
+  });
+  const maxScore=Math.max(...totals,0.1);
+  const pips=['pip-emerald','pip-teal','pip-cyan'];
+  container.replaceChildren();
+  entries.forEach(({q,tag},idx)=>{
+    const row=el('div','showcase-row'+(idx===0?' is-featured':''));
+    const modelWrap=el('div','showcase-model');
+    const pipClass=tag==='using'?'pip-emerald':pips[idx%pips.length];
+    modelWrap.append(el('span','model-pip '+pipClass));
+    const textWrap=el('div');
+    const statusText=tag==='using'?'使用中':tag==='considering'?'考慮中':q.provider;
+    const ctx=contextTokens(q);
+    const meta=ctx?statusText+' · '+contextLabel(ctx)+' Context':statusText;
+    textWrap.append(el('strong','',cleanShowcaseName(q)),el('small','',meta));
+    modelWrap.append(textWrap);
+    const barWrap=el('div','showcase-bar-wrap');
+    const bar=el('span','showcase-bar');
+    const pct=Math.min(88,Math.max(22,Math.round(20+(totals[idx]/maxScore)*68)));
+    bar.setAttribute('style','--bar-w:'+pct+'%');
+    barWrap.append(bar);
+    const inp=textMoney(q,'input_usd_m')??q.input_usd_m;
+    const out=textMoney(q,'output_usd_m')??q.output_usd_m;
+    const rate=el('div','showcase-rate',showcaseMoney(inp));
+    rate.append(el('span','','/ '+showcaseMoney(out)));
+    row.append(modelWrap,barWrap,rate);
+    container.append(row);
+  });
+}
 function render() {
   const saved=favorites.read();
   for(const id of [...state.selected])
@@ -212,6 +292,7 @@ function render() {
   renderStats(saved);
   renderSaved(saved);
   renderMatrix(saved);
+  renderFavoriteShowcase(saved);
 }
 async function init() {
   if(!favorites){
@@ -235,6 +316,7 @@ async function init() {
       child.setAttribute('aria-pressed',String(active));
     }
     renderMatrix(favorites.read());
+    renderFavoriteShowcase(favorites.read());
   });
   window.addEventListener('storage',event=>{
     if(event.key===favorites.KEY)render();
@@ -249,6 +331,7 @@ async function init() {
     if(!Array.isArray(catalog.quotes)||catalog.quotes.length===0)
       throw new Error('模型價目表缺失或內容為空');
     state.quotes=new Map(catalog.quotes.map(q=>[q.id,q]));
+    state.randomSample=pickRandomSample(catalog.quotes,3);
     state.published=catalog.published_at||null;
     $('favoriteFreshness').textContent=catalog.published_at
       ? '價格最後發布：'+new Intl.DateTimeFormat('zh-TW',{

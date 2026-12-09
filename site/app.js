@@ -3,6 +3,7 @@
 const state = {
   quotes: [], history: [], family: 'all', search: '', provider: 'all',
   sort: 'model', sortDir: 'asc', mobileShown: 24, selectedQuoteId: null, feePolicies: null, plan: 'standard',
+  heroQuotes: [],
 };
 const $ = id => document.getElementById(id);
 // Display only: the underlying numbers used for comparison remain unrounded.
@@ -169,6 +170,7 @@ function setupListeners() {
     }
     renderTable();
     renderDetail();
+    renderHeroShowcase();
   });
   document.addEventListener('click', event => {
     if (feePopoverPinned && !event.target.closest('.fee-info-button')) hideFeePopover();
@@ -406,6 +408,100 @@ function renderChart(chosen) {
   const dot = document.createElementNS(svgNS,'circle');
   dot.setAttribute('cx',String(last[0]));dot.setAttribute('cy',String(last[1]));dot.setAttribute('r','4');dot.setAttribute('fill','#168a96');svg.append(dot);
 }
+function cleanShowcaseName(q) {
+  return String(q.model_name || q.model_id || '')
+    .replace(/^[^:/]+:\s*/, '')
+    .replace(/^[^/]+\//, '')
+    .trim() || q.model_id;
+}
+function showcaseMoney(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return '—';
+  if (value > 0 && value < 0.01) return '$' + value.toFixed(3);
+  if (value < 10) return '$' + value.toFixed(2);
+  return '$' + (Number.isInteger(value) ? value.toFixed(1) : value.toFixed(2));
+}
+function pickRandomHeroQuotes(quotes, count = 3) {
+  const clean = quotes.filter(q => q.status === 'current'
+    && typeof q.input_usd_m === 'number' && q.input_usd_m > 0
+    && typeof q.output_usd_m === 'number' && q.output_usd_m > 0
+    && !String(q.model_id).includes(':'));
+  const pool = clean.length >= count ? clean : quotes.filter(q =>
+    typeof q.input_usd_m === 'number' && q.input_usd_m >= 0 && typeof q.output_usd_m === 'number' && q.output_usd_m >= 0);
+  const byFamily = new Map();
+  for (const q of pool) {
+    const key = q.family || 'Other';
+    if (!byFamily.has(key)) byFamily.set(key, []);
+    byFamily.get(key).push(q);
+  }
+  const families = [...byFamily.keys()];
+  for (let i = families.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [families[i], families[j]] = [families[j], families[i]];
+  }
+  const picked = [];
+  const usedModels = new Set();
+  for (const fam of families) {
+    if (picked.length >= count) break;
+    const list = byFamily.get(fam);
+    const choice = list[Math.floor(Math.random() * list.length)];
+    picked.push(choice);
+    usedModels.add(choice.model_id);
+  }
+  if (picked.length < count) {
+    const rest = pool.filter(q => !usedModels.has(q.model_id));
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    for (const q of rest) {
+      if (picked.length >= count) break;
+      if (!usedModels.has(q.model_id)) {
+        picked.push(q);
+        usedModels.add(q.model_id);
+      }
+    }
+  }
+  return picked;
+}
+function renderHeroShowcase() {
+  const container = $('heroShowcaseRows');
+  if (!container || !state.heroQuotes.length) return;
+  const pips = ['pip-teal', 'pip-cyan', 'pip-indigo'];
+  const totals = state.heroQuotes.map(q => {
+    const inp = priceValue(q, 'input_usd_m') ?? q.input_usd_m ?? 0;
+    const out = priceValue(q, 'output_usd_m') ?? q.output_usd_m ?? 0;
+    return Math.log1p(Math.max(0, inp + out));
+  });
+  const maxScore = Math.max(...totals, 0.1);
+  container.replaceChildren();
+  state.heroQuotes.forEach((q, idx) => {
+    const row = el('div', 'showcase-row' + (idx === 1 ? ' is-featured' : ''));
+    const modelWrap = el('div', 'showcase-model');
+    modelWrap.append(el('span', 'model-pip ' + pips[idx % pips.length]));
+    const textWrap = el('div');
+    const ctx = contextTokens(q);
+    const metaParts = [q.provider];
+    if (ctx) metaParts.push(contextText(ctx) + ' Context');
+    else if (q.family) metaParts.push(q.family);
+    textWrap.append(el('strong', '', cleanShowcaseName(q)), el('small', '', metaParts.join(' · ')));
+    modelWrap.append(textWrap);
+
+    const barWrap = el('div', 'showcase-bar-wrap');
+    const bar = el('span', 'showcase-bar');
+    const pct = Math.min(88, Math.max(22, Math.round(20 + (totals[idx] / maxScore) * 68)));
+    bar.setAttribute('style', '--bar-w:' + pct + '%');
+    barWrap.append(bar);
+
+    const inpVal = priceValue(q, 'input_usd_m');
+    const outVal = priceValue(q, 'output_usd_m');
+    const rate = el('div', 'showcase-rate', showcaseMoney(inpVal));
+    rate.append(el('span', '', '/ ' + showcaseMoney(outVal)));
+
+    row.append(modelWrap, barWrap, rate);
+    container.append(row);
+  });
+}
+
 async function init() {
   setupListeners();
   window.ApiFavorites?.refreshCount();
@@ -444,6 +540,8 @@ async function init() {
     }
     $('loadNotice').hidden = true;
     if (prices.quotes.length) {
+      state.heroQuotes = pickRandomHeroQuotes(prices.quotes, 3);
+      renderHeroShowcase();
       state.selectedQuoteId = prices.quotes.find(q => q.family === 'GPT')?.id || prices.quotes[0].id;
       renderDetail();
     }

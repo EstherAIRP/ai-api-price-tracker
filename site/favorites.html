@@ -30,17 +30,57 @@
   </header>
   <main>
     <section class="hero favorite-hero" aria-labelledby="favoriteTitle">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-aurora hero-aurora-a"></div>
+        <div class="hero-aurora hero-aurora-b"></div>
+        <div class="hero-dot-grid"></div>
+      </div>
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> MY MODEL SHORTLIST</div>
         <h1 id="favoriteTitle">收藏你的模型，<br><em>把選擇放在一起比較。</em></h1>
         <p>標記「使用中」或「考慮中」的模型與 API 平台，從清單自由勾選模型，並排檢視上下文限制及輸入、輸出價格。</p>
-        <div class="hero-meta"><span>僅儲存在這個瀏覽器 · 不需登入</span><span class="meta-separator"></span><span id="favoriteFreshness">正在讀取價格資料…</span></div>
+        <div class="hero-meta">
+          <span class="hero-meta-pill"><span class="meta-clock" aria-hidden="true">☆</span> 僅儲存在這個瀏覽器 · 不需登入</span>
+          <span class="hero-meta-pill"><span class="meta-dot"></span> <span id="favoriteFreshness">正在讀取價格資料…</span></span>
+        </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-grid"></div>
-        <div class="art-floating f-one">☆ <span>SAVE</span></div>
-        <div class="art-floating f-two">02 <span>SHORTLIST</span></div>
-        <div class="art-floating f-three">03 <span>COMPARE</span></div>
+      <div class="hero-showcase" aria-hidden="true">
+        <div class="showcase-pill-top"><span class="pill-check">☆</span> 自由勾選模型並排對照規格</div>
+        <div class="showcase-panel">
+          <div class="showcase-head">
+            <span class="showcase-title"><span class="showcase-dots"><i></i><i></i><i></i></span> SHORTLIST MATRIX</span>
+            <span class="showcase-badge">LOCAL SAVE</span>
+          </div>
+          <div class="showcase-rows" id="favoriteShowcaseRows">
+            <div class="showcase-row is-featured">
+              <div class="showcase-model"><span class="model-pip pip-emerald"></span><div><strong>載入模型清單中…</strong><small>同步當日價目表中</small></div></div>
+              <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:64%"></span></div>
+              <div class="showcase-rate">—<span>/ —</span></div>
+            </div>
+            <div class="showcase-row">
+              <div class="showcase-model"><span class="model-pip pip-teal"></span><div><strong>載入模型清單中…</strong><small>同步當日價目表中</small></div></div>
+              <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:48%"></span></div>
+              <div class="showcase-rate">—<span>/ —</span></div>
+            </div>
+            <div class="showcase-row">
+              <div class="showcase-model"><span class="model-pip pip-cyan"></span><div><strong>載入模型清單中…</strong><small>同步當日價目表中</small></div></div>
+              <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:34%"></span></div>
+              <div class="showcase-rate">—<span>/ —</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="showcase-float-card">
+          <div class="float-card-copy">
+            <span>SIDE-BY-SIDE DIFF</span>
+            <strong>使用中 vs 考慮中一目了然</strong>
+          </div>
+          <svg class="showcase-spark" viewBox="0 0 108 38" fill="none">
+            <rect x="8" y="18" width="16" height="16" rx="4" fill="#0891b2" fill-opacity="0.22"/>
+            <rect x="34" y="10" width="16" height="24" rx="4" fill="#0d9488" fill-opacity="0.45"/>
+            <rect x="60" y="14" width="16" height="20" rx="4" fill="#0891b2" fill-opacity="0.32"/>
+            <rect x="86" y="6" width="16" height="28" rx="4" fill="#0d9488" fill-opacity="0.78"/>
+          </svg>
+        </div>
       </div>
     </section>
     <section class="stats" aria-label="收藏概況">

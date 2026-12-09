@@ -31,19 +31,62 @@
     </header>
     <main>
       <section class="hero" aria-labelledby="mainTitle">
+        <div class="hero-backdrop" aria-hidden="true">
+          <div class="hero-aurora hero-aurora-a"></div>
+          <div class="hero-aurora hero-aurora-b"></div>
+          <div class="hero-dot-grid"></div>
+        </div>
         <div class="hero-copy">
           <div class="eyebrow"><span class="pulse"></span> DAILY API PRICE MONITOR</div>
           <h1 id="mainTitle">AI API 價格，<br><em>一眼看清差異。</em></h1>
           <p>整合主流模型及多家 API 供應平台，透明呈現輸入與輸出計價、來源可信度及每日變動。</p>
-          <div class="hero-meta"><span id="freshness"><span class="meta-dot muted"></span> 尚無發布資料</span><span class="meta-separator"></span><span>每日 09:00 蒐集 · 12:00 發布（台北時間）</span></div>
+          <div class="hero-meta">
+            <span class="hero-meta-pill" id="freshness"><span class="meta-dot muted"></span> 尚無發布資料</span>
+            <span class="hero-meta-pill"><span class="meta-clock" aria-hidden="true">◷</span> 每日 09:00 蒐集 · 12:00 發布（台北時間）</span>
+          </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orb orb-one"></div><div class="orb orb-two"></div>
-          <div class="art-grid"></div>
-          <div class="art-floating f-one">01 <span>COLLECT</span></div>
-          <div class="art-floating f-two">02 <span>COMPARE</span></div>
-          <div class="art-floating f-three">03 <span>TRACK</span></div>
-          <div class="art-line l-one"></div><div class="art-line l-two"></div>
+        <div class="hero-showcase" aria-hidden="true">
+          <div class="showcase-pill-top"><span class="pill-check">✓</span> 官方通路與第三方平台同步校驗</div>
+          <div class="showcase-panel">
+            <div class="showcase-head">
+              <span class="showcase-title"><span class="showcase-dots"><i></i><i></i><i></i></span> LIVE SAMPLE · USD / 1M</span>
+              <span class="showcase-badge">RANDOM 3</span>
+            </div>
+            <div class="showcase-rows" id="heroShowcaseRows">
+              <div class="showcase-row">
+                <div class="showcase-model"><span class="model-pip pip-teal"></span><div><strong>載入即時模型報價…</strong><small>同步當日價目表中</small></div></div>
+                <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:64%"></span></div>
+                <div class="showcase-rate">—<span>/ —</span></div>
+              </div>
+              <div class="showcase-row is-featured">
+                <div class="showcase-model"><span class="model-pip pip-cyan"></span><div><strong>載入即時模型報價…</strong><small>同步當日價目表中</small></div></div>
+                <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:44%"></span></div>
+                <div class="showcase-rate">—<span>/ —</span></div>
+              </div>
+              <div class="showcase-row">
+                <div class="showcase-model"><span class="model-pip pip-indigo"></span><div><strong>載入即時模型報價…</strong><small>同步當日價目表中</small></div></div>
+                <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:30%"></span></div>
+                <div class="showcase-rate">—<span>/ —</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-float-card">
+            <div class="float-card-copy">
+              <span>180D PRICE TREND</span>
+              <strong>跨平台價差即時比對</strong>
+            </div>
+            <svg class="showcase-spark" viewBox="0 0 108 38" fill="none">
+              <defs>
+                <linearGradient id="heroSparkFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0891b2" stop-opacity="0.24"/>
+                  <stop offset="100%" stop-color="#0891b2" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M4 27 C20 26, 26 17, 42 19 C58 21, 65 11, 80 13 C90 14, 96 7, 102 8 L102 36 L4 36 Z" fill="url(#heroSparkFill)"/>
+              <path class="spark-line" d="M4 27 C20 26, 26 17, 42 19 C58 21, 65 11, 80 13 C90 14, 96 7, 102 8" stroke="#0891b2" stroke-width="2" stroke-linecap="round"/>
+              <circle class="spark-dot" cx="102" cy="8" r="3.2" fill="#0d9488"/>
+            </svg>
+          </div>
         </div>
       </section>
       <section class="stats" aria-label="資料概況">

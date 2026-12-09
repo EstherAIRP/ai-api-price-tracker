@@ -31,18 +31,62 @@
   </header>
   <main>
     <section class="hero estimate-hero" aria-labelledby="estimateTitle">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-aurora hero-aurora-a"></div>
+        <div class="hero-aurora hero-aurora-b"></div>
+        <div class="hero-dot-grid"></div>
+      </div>
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> AI API COST ESTIMATOR</div>
         <h1 id="estimateTitle">同一組 Token，<br><em>比較每一家成本。</em></h1>
         <p>沿用價格總覽的模型與平台，輸入一次請求的 Token 用量，立即比較 1、10、50 次 API 呼叫的美金與臺幣預估費用。</p>
-        <div class="hero-meta"><span id="snapshotTime"><span class="meta-dot muted"></span> 讀取價格資料中</span><span class="meta-separator"></span><span>固定完整上下文 × API 呼叫次數</span></div>
+        <div class="hero-meta">
+          <span class="hero-meta-pill"><span class="meta-dot"></span> <span id="snapshotTime">讀取價格資料中</span></span>
+          <span class="hero-meta-pill"><span class="meta-clock" aria-hidden="true">∑</span> 固定完整上下文 × API 呼叫次數</span>
+        </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-grid"></div>
-        <div class="art-floating f-one">01 <span>INPUT</span></div>
-        <div class="art-floating f-two">02 <span>ESTIMATE</span></div>
-        <div class="art-floating f-three">03 <span>COMPARE</span></div>
-        <div class="art-line l-one"></div><div class="art-line l-two"></div>
+      <div class="hero-showcase" aria-hidden="true">
+        <div class="showcase-pill-top"><span class="pill-check">＄</span> 支援 USD ⇄ TWD 即時匯率換算</div>
+        <div class="showcase-panel">
+          <div class="showcase-head">
+            <span class="showcase-title"><span class="showcase-dots"><i></i><i></i><i></i></span> COST SIMULATOR · BATCH</span>
+            <span class="showcase-badge">USD / TWD</span>
+          </div>
+          <div class="showcase-rows">
+            <div class="showcase-row">
+              <div class="showcase-model"><span class="model-pip pip-teal"></span><div><strong>1× 單次請求</strong><small>Prompt + Context + Out</small></div></div>
+              <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:24%"></span></div>
+              <div class="showcase-rate">$0.042<span>/ call</span></div>
+            </div>
+            <div class="showcase-row">
+              <div class="showcase-model"><span class="model-pip pip-cyan"></span><div><strong>10× 連續任務</strong><small>Multi-turn Workflow</small></div></div>
+              <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:54%"></span></div>
+              <div class="showcase-rate">$0.420<span>/ 10x</span></div>
+            </div>
+            <div class="showcase-row is-featured">
+              <div class="showcase-model"><span class="model-pip pip-indigo"></span><div><strong>50× 批次呼叫</strong><small>含方案手續費試算</small></div></div>
+              <div class="showcase-bar-wrap"><span class="showcase-bar" style="--bar-w:86%"></span></div>
+              <div class="showcase-rate">NT$ 67<span>/ 50x</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="showcase-float-card">
+          <div class="float-card-copy">
+            <span>SCENARIO ENGINE</span>
+            <strong>含 OpenRouter 方案費率</strong>
+          </div>
+          <svg class="showcase-spark" viewBox="0 0 108 38" fill="none">
+            <defs>
+              <linearGradient id="estSparkFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0d9488" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M4 31 L34 25 L68 16 L102 7 L102 36 L4 36 Z" fill="url(#estSparkFill)"/>
+            <path class="spark-line" d="M4 31 L34 25 L68 16 L102 7" stroke="#0d9488" stroke-width="2" stroke-linecap="round"/>
+            <circle class="spark-dot" cx="102" cy="7" r="3.2" fill="#0891b2"/>
+          </svg>
+        </div>
       </div>
     </section>
 
