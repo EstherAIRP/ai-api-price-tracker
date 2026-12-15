@@ -2759,6 +2759,102 @@
       "id": "openrouter::google/gemini-nano-banana-3",
       "input_usd_m": 1.5,
       "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-pro",
+      "input_usd_m": 0.72515,
+      "output_usd_m": 1.5157
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.225,
+      "output_usd_m": 0.9
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.05,
+      "output_usd_m": 0.48
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.036,
+      "output_usd_m": 0.5
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "deepseek::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.15,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.375,
+      "output_usd_m": 1.5
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "novita::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.15,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:batch",
+      "input_usd_m": 0.05,
+      "output_usd_m": 0.2
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::openai/gpt-5.6-sol",
+      "input_usd_m": 5.0,
+      "output_usd_m": 30.0
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openai::openai/gpt-6-luna-healthcare",
+      "input_usd_m": 0.1,
+      "output_usd_m": 0.5
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openai::openai/gpt-6.1-terra-healthcare",
+      "input_usd_m": 1.0,
+      "output_usd_m": 5.0
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openai::openai/gpt-6.3-astra",
+      "input_usd_m": 8.0,
+      "output_usd_m": 40.0
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::openai/gpt-6.3-astra",
+      "input_usd_m": 8.0,
+      "output_usd_m": 40.0
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openai::openai/gpt-6.3-astra-healthcare",
+      "input_usd_m": 8.0,
+      "output_usd_m": 40.0
+    },
+    {
+      "at": "2026-12-16T07:57:22+08:00",
+      "id": "openrouter::openai/gpt-6.3-astra:batch",
+      "input_usd_m": 4.0,
+      "output_usd_m": 20.0
     }
   ],
   "schema_version": 1
