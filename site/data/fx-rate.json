@@ -1,8 +1,8 @@
 {
   "base": "USD",
   "quote": "TWD",
-  "usd_twd": 33.10364513,
-  "rate_date": "2026-12-15",
+  "usd_twd": 33.10313609,
+  "rate_date": "2026-12-16",
   "source": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
-  "updated_at": "2026-12-16T12:10:13.984168+00:00"
+  "updated_at": "2026-12-17T06:58:37.363776+00:00"
 }
