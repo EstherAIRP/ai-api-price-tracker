@@ -3011,6 +3011,90 @@
       "id": "openrouter::mistral/mistral-5-nano",
       "input_usd_m": 0.042,
       "output_usd_m": 0.12
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::deepseek/deepseek-chat",
+      "input_usd_m": 0.2574,
+      "output_usd_m": 1.0287
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-pro",
+      "input_usd_m": 0.881228,
+      "output_usd_m": 1.5082
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::deepseek/deepseek-v4-pro-0813",
+      "input_usd_m": 0.66,
+      "output_usd_m": 1.98
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "together::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.2,
+      "output_usd_m": 0.8
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.15,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.034,
+      "output_usd_m": 0.75
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:batch",
+      "input_usd_m": 0.048,
+      "output_usd_m": 0.19
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:tee",
+      "input_usd_m": 0.55,
+      "output_usd_m": 1.4
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::openai/gpt-oss-120b",
+      "input_usd_m": 0.037,
+      "output_usd_m": 0.17
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "google::google/gemini-helium",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::google/gemini-helium",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-19T17:46:17+08:00",
+      "id": "openrouter::google/gemini-helium:batch",
+      "input_usd_m": 0.75,
+      "output_usd_m": 3.75
     }
   ],
   "schema_version": 1
