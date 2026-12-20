@@ -3095,6 +3095,84 @@
       "id": "openrouter::google/gemini-helium:batch",
       "input_usd_m": 0.75,
       "output_usd_m": 3.75
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.15,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.45,
+      "output_usd_m": 1.8
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.098,
+      "output_usd_m": 0.294
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "together::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.6,
+      "output_usd_m": 2.4
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.1875,
+      "output_usd_m": 0.75
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.034,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "together::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.48,
+      "output_usd_m": 1.92
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:batch",
+      "input_usd_m": 0.05,
+      "output_usd_m": 0.15
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "google::google/gemini-2.5-pro",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "google::google/gemini-3.6-flash",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "google::google/gemini-3.7-flash",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "google::google/gemini-3.8-flash",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-20T17:50:52+08:00",
+      "id": "google::google/gemini-flash-latest",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
     }
   ],
   "schema_version": 1
