@@ -3293,6 +3293,60 @@
       "id": "openrouter::openai/gpt-oss-120b",
       "input_usd_m": 0.09,
       "output_usd_m": 0.36
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "openrouter::anthropic/claude-opus-5.6:batch",
+      "input_usd_m": 2.0,
+      "output_usd_m": 10.0
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "openrouter::anthropic/claude-sonnet-5.6:batch",
+      "input_usd_m": 1.0,
+      "output_usd_m": 5.0
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.15,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.075,
+      "output_usd_m": 0.3
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.09375,
+      "output_usd_m": 0.375
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:batch",
+      "input_usd_m": 0.031,
+      "output_usd_m": 0.121
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "openrouter::openai/gpt-5.6-sol",
+      "input_usd_m": 5.5,
+      "output_usd_m": 33.0
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "google::google/gemini-3.5-flash",
+      "input_usd_m": 1.5,
+      "output_usd_m": 7.5
+    },
+    {
+      "at": "2026-12-23T19:04:42+08:00",
+      "id": "openrouter::google/gemini-nano-banana-3:batch",
+      "input_usd_m": 0.75,
+      "output_usd_m": 3.75
     }
   ],
   "schema_version": 1
