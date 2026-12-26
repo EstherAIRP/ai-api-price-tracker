@@ -3431,6 +3431,36 @@
       "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:batch",
       "input_usd_m": 0.027,
       "output_usd_m": 0.159
+    },
+    {
+      "at": "2026-12-26T18:45:30+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-26T18:45:30+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.3,
+      "output_usd_m": 1.2
+    },
+    {
+      "at": "2026-12-26T18:45:30+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.045,
+      "output_usd_m": 0.25
+    },
+    {
+      "at": "2026-12-26T18:45:30+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.15,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-26T18:45:30+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:batch",
+      "input_usd_m": 0.026,
+      "output_usd_m": 0.151
     }
   ],
   "schema_version": 1
