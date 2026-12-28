@@ -3503,6 +3503,36 @@
       "id": "openrouter::mistral/mistral-nemo",
       "input_usd_m": 0.03,
       "output_usd_m": 0.03
+    },
+    {
+      "at": "2026-12-28T20:42:11+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash",
+      "input_usd_m": 0.15,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-28T20:42:11+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.098,
+      "output_usd_m": 0.294
+    },
+    {
+      "at": "2026-12-28T20:42:11+08:00",
+      "id": "together::deepseek/deepseek-v4.1-flash-1017",
+      "input_usd_m": 0.6,
+      "output_usd_m": 2.4
+    },
+    {
+      "at": "2026-12-28T20:42:11+08:00",
+      "id": "fireworks::deepseek/deepseek-v4.1-flash-1214",
+      "input_usd_m": 0.075,
+      "output_usd_m": 0.6
+    },
+    {
+      "at": "2026-12-28T20:42:11+08:00",
+      "id": "openrouter::deepseek/deepseek-v4.1-flash-1214:batch",
+      "input_usd_m": 0.023,
+      "output_usd_m": 0.135
     }
   ],
   "schema_version": 1
